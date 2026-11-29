@@ -418,3 +418,15 @@ export function parsePwhlSchedule(
           homeAway: "away",
         },
         {
+          name: home,
+          score: homeScore,
+          winner: hasResult && Number(homeScore) > Number(awayScore),
+          homeAway: "home",
+        },
+      ],
+    });
+  }
+  return [...output.values()].sort(
+    (a, b) => Date.parse(a.date) - Date.parse(b.date),
+  );
+}
