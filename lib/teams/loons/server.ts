@@ -5,7 +5,7 @@ import {
   mergeOfficial,
   parseLoonsCalendar,
 } from "../../feeds/official-schedules";
-import { loonsProviders } from "./providers";
+import { loonsCalendarYears, loonsProviders } from "./providers";
 
 const officialCalendar = "Official MNUFC calendar";
 
@@ -17,17 +17,26 @@ export const loonsServer: TeamServerHooks = {
       section: "schedules",
       official: true,
       run: async ({ get, checked }) => {
-        const parsed = parseLoonsCalendar(
-          await (
-            await get(
-              loonsProviders.urls.officialCalendar.replace(
-                "{year}",
-                String(new Date().getFullYear()),
-              ),
-            )
-          ).text(),
-          checked,
+        const calendars = await Promise.allSettled(
+          loonsCalendarYears(checked).map(async (year) =>
+            parseLoonsCalendar(
+              await (
+                await get(
+                  loonsProviders.urls.officialCalendar.replace(
+                    "{year}",
+                    String(year),
+                  ),
+                )
+              ).text(),
+              checked,
+            ),
+          ),
         );
+        const parsed = calendars.flatMap((calendar) =>
+          calendar.status === "fulfilled" ? calendar.value : [],
+        );
+        if (calendars.every((calendar) => calendar.status === "rejected"))
+          throw calendars[0].reason;
         const games: Game[] = [];
         mergeOfficial(games, parsed);
         return { games, count: parsed.length };

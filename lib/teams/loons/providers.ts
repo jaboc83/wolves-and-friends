@@ -18,7 +18,7 @@ export const loonsProviders = {
   espnTeamId: "17362",
   powerRankingSource: "simmons-mls",
   urls: {
-    // `{year}` is replaced with the current season year.
+    // `{year}` is replaced with the published season year.
     officialCalendar:
       "https://images.mlssoccer.com/raw/upload/assets/min/calendar/mnufc{year}.ics",
     injuryAvailabilityReport:
@@ -26,3 +26,8 @@ export const loonsProviders = {
     schedulePage: "https://www.mnufc.com/schedule/matches",
   },
 } as const satisfies TeamProviders;
+
+export function loonsCalendarYears(checked: string) {
+  const currentYear = new Date(checked).getFullYear();
+  return [currentYear, currentYear + 1];
+}
