@@ -5,7 +5,7 @@ import {
   mergeOfficial,
   parseLoonsCalendar,
 } from "../../feeds/official-schedules";
-import { loonsCalendarYears, loonsProviders } from "./providers";
+import { loonsCalendarUrls, loonsProviders } from "./providers";
 
 const officialCalendar = "Official MNUFC calendar";
 
@@ -17,17 +17,16 @@ export const loonsServer: TeamServerHooks = {
       section: "schedules",
       official: true,
       run: async ({ get, checked }) => {
+        let scheduleHtml = "";
+        try {
+          scheduleHtml = await (
+            await get(loonsProviders.urls.schedulePage)
+          ).text();
+        } catch {}
         const calendars = await Promise.allSettled(
-          loonsCalendarYears(checked).map(async (year) =>
+          loonsCalendarUrls(checked, scheduleHtml).map(async (url) =>
             parseLoonsCalendar(
-              await (
-                await get(
-                  loonsProviders.urls.officialCalendar.replace(
-                    "{year}",
-                    String(year),
-                  ),
-                )
-              ).text(),
+              await (await get(url)).text(),
               checked,
             ),
           ),
