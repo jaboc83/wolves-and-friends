@@ -74,6 +74,8 @@ export const wolvesProviders = {
   powerRankingSource: "cbs-nba",
   urls: {
     officialNews: "https://www.nba.com/timberwolves/news",
+    nbaSchedule:
+      "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json",
     salary: "https://www.salaryswish.com/teams/timberwolves",
   },
 } as const satisfies TeamProviders;
