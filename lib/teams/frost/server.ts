@@ -47,9 +47,25 @@ export const frostServer: TeamServerHooks = {
         return { games, count: games.length };
       },
     },
+    {
+      name: "Official PWHL scores · Frost",
+      section: "schedules",
+      run: async ({ get, checked }) => {
+        const scoresUrl = frostProviders.urls.scores;
+        const games = parsePwhlSchedule(
+          await (await get(scoresUrl)).text(),
+          checked,
+          scoresUrl,
+        ).filter((game) => game.state === "post");
+        if (!games.length)
+          throw Error("No Frost results parsed from PWHL scores");
+        return { games, count: games.length };
+      },
+    },
   ],
   fallbacks: {
     [officialSchedule]: { games: (g) => g.team === "frost" },
+    "Official PWHL scores · Frost": { games: (g) => g.team === "frost" },
   },
   loadTeamInfo: async ({ info, checked, getText, getJsonp }) => {
     let statsContext:

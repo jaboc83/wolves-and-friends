@@ -188,7 +188,8 @@ export default function Home() {
       } as CSSProperties)
     : undefined;
   const team = teams.find((t) => t.id === active);
-  const activeScoreboardUrl = teamProfile(active)?.scoreboardUrl;
+  const activeTeamProfile = teamProfile(active);
+  const activeScoreboardUrl = activeTeamProfile?.scoreboardUrl;
   const terms = sportTerms(active);
   const socialData = withVisibleTeams(rawSocialData, hiddenTeams);
   const { compactNews, displayed, olderCount, olderRemaining, newest } =
@@ -504,6 +505,9 @@ export default function Home() {
                   loading={loading}
                   showOlderResults={showOlderResults}
                   activeIsAll={active === "all"}
+                  activeLeague={team?.league}
+                  activeLeagueScoresUrl={activeTeamProfile?.leagueScoresUrl}
+                  activeLeagueScoresLabel={activeTeamProfile?.leagueScoresLabel}
                   activeScoreboardUrl={activeScoreboardUrl}
                   teamShort={team?.short}
                   onToggleOlderResults={() =>
