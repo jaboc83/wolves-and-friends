@@ -35,6 +35,9 @@ export type TeamProfile = {
   logoAlt?: string;
   // "More scoreboards" link for teams whose imported schedules are partial.
   scoreboardUrl?: string;
+  // League-wide scores page for leagues without ESPN coverage.
+  leagueScoresUrl?: string;
+  leagueScoresLabel?: string;
   // Official pages used when the standings or roster feed returns nothing.
   standingsPage?: string;
   // ESPN group and table for supplemental division standings.

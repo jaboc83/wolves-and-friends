@@ -504,6 +504,9 @@ export default function Home() {
                   loading={loading}
                   showOlderResults={showOlderResults}
                   activeIsAll={active === "all"}
+                  activeLeague={team?.league}
+                  activeLeagueScoresUrl={team?.leagueScoresUrl}
+                  activeLeagueScoresLabel={team?.leagueScoresLabel}
                   activeScoreboardUrl={activeScoreboardUrl}
                   teamShort={team?.short}
                   onToggleOlderResults={() =>

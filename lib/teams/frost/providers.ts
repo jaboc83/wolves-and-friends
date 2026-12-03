@@ -30,6 +30,7 @@ export const frostProviders = {
       "https://www.thepwhl.com/en/stats/schedule/2/11/all-months/homeaway?league=1",
     scheduleFallback:
       "https://www.thepwhl.com/en/teams/minnesota-frost/schedule",
+    scores: "https://www.thepwhl.com/en/scores",
     roster: "https://www.thepwhl.com/en/stats/roster/2/10?league=1",
   },
 } as const satisfies TeamProviders;

@@ -30,6 +30,8 @@ export const frostProfile = {
   homeLocation: "Minnesota",
   sportKind: "hockey",
   scoreboardUrl: "https://www.thepwhl.com/en/teams/minnesota-frost",
+  leagueScoresUrl: "https://www.thepwhl.com/en/scores",
+  leagueScoresLabel: "View all PWHL scores ↗",
   standingsPage: "https://www.thepwhl.com/en/stats/standings",
   rosterPage: "https://www.thepwhl.com/en/stats/roster/2/10?league=1",
   rosterNote:

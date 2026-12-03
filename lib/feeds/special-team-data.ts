@@ -1,4 +1,4 @@
-// Parses PWHL rosters, standings, and schedules.
+// Parses PWHL rosters, standings, schedules, and score pages.
 import type { Game } from "./feed-types";
 import type { Depth, Table } from "../team-info/index";
 import type { RosterDetails } from "../team-info/roster-details";
@@ -345,8 +345,20 @@ export function parsePwhlSchedule(
   for (const candidate of candidates) {
     const text = candidate.text;
     if (!/Minnesota Frost|\bMinnesota\b/i.test(text)) continue;
-    const dateTime = dateTimeFromText(text, checked);
+    let dateTime = dateTimeFromText(text, checked);
     if (!dateTime) continue;
+    if (
+      sourceUrl.includes("/scores") &&
+      /\bfinal\b/i.test(text) &&
+      Date.parse(dateTime.date) > Date.parse(checked)
+    ) {
+      dateTime = {
+        ...dateTime,
+        date: dateTime.date.replace(/^(\d{4})/, (_, year: string) =>
+          String(Number(year) - 1),
+        ),
+      };
+    }
     const clubs = [...pwhlTeams]
       .sort((a, b) => b.length - a.length)
       .filter((name) =>
@@ -361,12 +373,47 @@ export function parsePwhlSchedule(
     const home = frostHome ? "Minnesota Frost" : other;
     const away = frostHome ? other : "Minnesota Frost";
     const score = text.match(/\b(\d{1,2})\s*[-–]\s*(\d{1,2})\b/);
+    let scoreByTeamOrder: [string, string] | undefined;
+    if (!score && /\bfinal\b/i.test(text)) {
+      const mentions = pwhlTeams
+        .flatMap((name) => {
+          const index = text.toLowerCase().indexOf(name.toLowerCase());
+          return index < 0 ? [] : [{ name, index, end: index + name.length }];
+        })
+        .sort((a, b) => a.index - b.index);
+      const first = mentions[0];
+      const second = mentions.find((mention) => mention.name !== first?.name);
+      if (first && second) {
+        const firstScore = text
+          .slice(first.end, second.index)
+          .match(/\b(\d{1,2})\b/g)
+          ?.at(-1);
+        const secondScore = text
+          .slice(second.end)
+          .match(/^\s*(\d{1,2})\b/)?.[1];
+        if (firstScore && secondScore)
+          scoreByTeamOrder = [firstScore, secondScore];
+      }
+    }
     const hasResult =
-      Boolean(score) && Date.parse(dateTime.date) < Date.parse(checked);
-    const firstScore = score?.[1] || "";
-    const secondScore = score?.[2] || "";
-    const homeScore = hasResult ? (frostHome ? firstScore : secondScore) : "";
-    const awayScore = hasResult ? (frostHome ? secondScore : firstScore) : "";
+      Boolean(score || scoreByTeamOrder) &&
+      Date.parse(dateTime.date) < Date.parse(checked);
+    const firstScore = scoreByTeamOrder?.[0] || score?.[1] || "";
+    const secondScore = scoreByTeamOrder?.[1] || score?.[2] || "";
+    const homeScore = hasResult
+      ? scoreByTeamOrder
+        ? secondScore
+        : frostHome
+          ? firstScore
+          : secondScore
+      : "";
+    const awayScore = hasResult
+      ? scoreByTeamOrder
+        ? firstScore
+        : frostHome
+          ? secondScore
+          : firstScore
+      : "";
     const timeMarker = text.match(
       /\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)(?:\s*(?:ET|EST|EDT))?\b/i,
     );
@@ -408,7 +455,9 @@ export function parsePwhlSchedule(
       venue,
       broadcast,
       url: eventUrl,
-      sourceName: "PWHL official schedule",
+      sourceName: sourceUrl.includes("/scores")
+        ? "PWHL official scores"
+        : "PWHL official schedule",
       sourceChecked: checked,
       competitors: [
         {
