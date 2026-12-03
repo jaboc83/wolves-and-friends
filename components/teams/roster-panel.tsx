@@ -46,7 +46,7 @@ const emptySalaries: Record<string, number> = {};
 const rosterExternalLinks: Partial<Record<string, RosterExternalLinks>> = {
   wolves: {
     contracts: "https://www.basketball-reference.com/contracts/MIN.html",
-    advancedStats: "https://databallr.com/teams/MIN",
+    advancedStats: "https://databallr.com/stats?team=MIN",
     draftInfo: "https://www.spotrac.com/nba/draft/future#future-draft-tabs_109",
   },
   lynx: {
