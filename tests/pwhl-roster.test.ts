@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  applyPwhlRosterExclusions,
   parsePwhlRoster,
   parsePwhlSchedule,
 } from "../lib/feeds/special-team-data.ts";
@@ -65,6 +66,52 @@ test("PWHL roster parser rejects another team and an empty roster", () => {
   assert.equal(
     parsePwhlRoster({ teamName: "Minnesota Frost", roster: [] }, "2026-11-16"),
     undefined,
+  );
+});
+
+test("Frost keeps the verified opening roster during a season-feed rollover", async () => {
+  const retainedPlayers = Array.from({ length: 25 }, (_, index) =>
+    player(`Retained Player ${index + 1}`, String(index + 1), "2000-01-01"),
+  );
+  const releasedPlayers = [
+    "Nara Elia",
+    "Maddy Clough",
+    "Maude Poulin-Labelle",
+    "Ellie Kaiser",
+    "Marlène Boissonnault",
+  ].map((name, index) => player(name, String(index + 100), "2000-01-01"));
+  const preseason = parsePwhlRoster(
+    {
+      teamName: "Minnesota Frost",
+      seasonName: "2026-27 Pre-Season",
+      roster: [
+        {
+          sections: [
+            {
+              title: "Forwards",
+              data: [...retainedPlayers, ...releasedPlayers],
+            },
+          ],
+        },
+      ],
+    },
+    "2026-12-04T15:20:00Z",
+  );
+  assert.ok(preseason);
+  const verified = applyPwhlRosterExclusions(
+    preseason,
+    new Set(releasedPlayers.map((entry) => entry.row.name)),
+    25,
+    "https://www.thepwhl.com/en/news/2026/november/30/roster-update",
+    "25 players confirmed after the official Nov. 30 update.",
+  );
+
+  assert.equal(verified?.groups[0].players.length, 25);
+  assert.equal(verified?.source, "PWHL official roster updates");
+  assert.equal(verified?.url.includes("november/30"), true);
+  assert.equal(
+    verified?.groups[0].players.some((entry) => entry.name === "Nara Elia"),
+    false,
   );
 });
 

@@ -152,6 +152,35 @@ export function parsePwhlRoster(
   };
 }
 
+export function applyPwhlRosterExclusions(
+  depth: Depth,
+  excludedNames: ReadonlySet<string>,
+  expectedPlayers: number,
+  sourceUrl: string,
+  note: string,
+): Depth | undefined {
+  const groups = depth.groups
+    .map((group) => ({
+      ...group,
+      players: group.players.filter(
+        (player) => !excludedNames.has(player.name),
+      ),
+    }))
+    .filter((group) => group.players.length);
+  const playerCount = groups.reduce(
+    (total, group) => total + group.players.length,
+    0,
+  );
+  if (playerCount !== expectedPlayers) return;
+  return {
+    ...depth,
+    groups,
+    source: "PWHL official roster updates",
+    url: sourceUrl,
+    note,
+  };
+}
+
 const pwhlStandingsUrl = "https://www.thepwhl.com/en/stats/standings";
 
 type JsonRecord = Record<string, unknown>;
@@ -321,12 +350,15 @@ export function parsePwhlSchedule(
   sourceUrl: string = frostProviders.urls.schedule,
 ): Game[] {
   const output = new Map<string, Game>();
-  const candidates = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map((match) => ({
-    html: match[1],
-    text: plain(match[1]),
-    href: links(match[1]).find((a) => /game|schedule|match/i.test(a.href))?.href,
-    index: match.index || 0,
-  }));
+  const candidates = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(
+    (match) => ({
+      html: match[1],
+      text: plain(match[1]),
+      href: links(match[1]).find((a) => /game|schedule|match/i.test(a.href))
+        ?.href,
+      index: match.index || 0,
+    }),
+  );
   for (const anchor of links(html)) {
     if (
       /Minnesota Frost/i.test(anchor.text) &&

@@ -3,6 +3,7 @@ import type { TeamServerHooks } from "../server-types";
 import type { ProviderResponse } from "../../team-info/index";
 import { parseFrostNews } from "../../feeds/club-news";
 import {
+  applyPwhlRosterExclusions,
   parsePwhlRoster,
   parsePwhlSchedule,
   parsePwhlStandings,
@@ -10,6 +11,23 @@ import {
 import { frostProviders } from "./providers";
 
 const officialSchedule = "Official PWHL schedule · Frost";
+const frostRosterUpdateUrl =
+  "https://www.thepwhl.com/en/news/2026/november/30/minnesota-frost-announce-roster-update-nov-30-2026";
+const frostRosterFallbacks: Record<
+  string,
+  { excluded: Set<string>; confirmedPlayers: number }
+> = {
+  "2026-27": {
+    excluded: new Set([
+      "Nara Elia",
+      "Maddy Clough",
+      "Maude Poulin-Labelle",
+      "Ellie Kaiser",
+      "Marlène Boissonnault",
+    ]),
+    confirmedPlayers: 25,
+  },
+};
 
 export const frostServer: TeamServerHooks = {
   team: "frost",
@@ -75,6 +93,7 @@ export const frostServer: TeamServerHooks = {
           seasonId: string;
           leagueId: string;
           seasonName: string;
+          fallbackRosterSeasonId?: string;
         }>
       | undefined;
     const getStatsContext = () => {
@@ -113,8 +132,25 @@ export const frostServer: TeamServerHooks = {
           const seasonName =
             bootstrap?.seasons?.find((season) => String(season.id) === seasonId)
               ?.name || "current season";
+          const seasonLabel = seasonName.match(/\d{4}-\d{2}/)?.[0];
+          const fallbackRosterSeasonId = seasonLabel
+            ? String(
+                bootstrap?.seasons?.find(
+                  (season) =>
+                    String(season.name || "").includes(seasonLabel) &&
+                    /pre-?season/i.test(String(season.name || "")),
+                )?.id || "",
+              ) || undefined
+            : undefined;
           if (!seasonId || !leagueId) throw Error("PWHL season unavailable");
-          return { appKey, siteId, seasonId, leagueId, seasonName };
+          return {
+            appKey,
+            siteId,
+            seasonId,
+            leagueId,
+            seasonName,
+            fallbackRosterSeasonId,
+          };
         })();
       return statsContext;
     };
@@ -155,21 +191,46 @@ export const frostServer: TeamServerHooks = {
       })(),
       (async () => {
         try {
-          const { appKey, siteId, seasonId, leagueId } =
-            await getStatsContext();
-          const roster = await getJsonp({
-            feed: "statviewfeed",
-            view: "roster",
-            team_id: "2",
-            season_id: seasonId,
-            key: appKey,
-            client_code: "pwhl",
-            site_id: siteId,
-            league_id: leagueId,
-            lang: "en",
-            callback: "wolvesFriendsCallback",
-          });
-          const depth = parsePwhlRoster(roster, checked);
+          const {
+            appKey,
+            siteId,
+            seasonId,
+            leagueId,
+            seasonName,
+            fallbackRosterSeasonId,
+          } = await getStatsContext();
+          const loadRoster = (rosterSeasonId: string) =>
+            getJsonp({
+              feed: "statviewfeed",
+              view: "roster",
+              team_id: "2",
+              season_id: rosterSeasonId,
+              key: appKey,
+              client_code: "pwhl",
+              site_id: siteId,
+              league_id: leagueId,
+              lang: "en",
+              callback: "wolvesFriendsCallback",
+            });
+          let depth = parsePwhlRoster(await loadRoster(seasonId), checked);
+          if (!depth && fallbackRosterSeasonId) {
+            const seasonLabel = seasonName.match(/\d{4}-\d{2}/)?.[0];
+            const fallbackDepth = parsePwhlRoster(
+              await loadRoster(fallbackRosterSeasonId),
+              checked,
+            );
+            const fallback = seasonLabel
+              ? frostRosterFallbacks[seasonLabel]
+              : undefined;
+            if (seasonLabel && fallbackDepth && fallback)
+              depth = applyPwhlRosterExclusions(
+                fallbackDepth,
+                fallback.excluded,
+                fallback.confirmedPlayers,
+                frostRosterUpdateUrl,
+                `${seasonLabel} roster · ${fallback.confirmedPlayers} players confirmed after the official Nov. 30 update · checked ${checked.slice(0, 10)}.`,
+              );
+          }
           if (!depth) throw Error("No current Frost roster parsed");
           info.depth = {
             ...depth,
