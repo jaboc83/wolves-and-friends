@@ -470,10 +470,17 @@ export function parsePwhlSchedule(
     ];
     const sectionLabel = seasonMarkers.at(-1)?.[1] || "";
     const competitionNote =
-      /pre[- ]?season/i.test(text) || /pre[- ]?season/i.test(sectionLabel)
+      /pre[- ]?season/i.test(text) ||
+      (!sourceUrl.includes("/scores") && /pre[- ]?season/i.test(sectionLabel))
         ? "Preseason"
         : undefined;
     const id = `pwhl-frost-${dateTime.date.slice(0, 10)}-${other.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const existing = output.get(id);
+    if (
+      existing?.competitors.some((competitor) => competitor.score) &&
+      !hasResult
+    )
+      continue;
     output.set(id, {
       id,
       team: "frost",
