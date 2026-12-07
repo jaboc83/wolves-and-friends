@@ -137,3 +137,29 @@ test("PWHL schedule parser recognizes branded expansion teams", () => {
   );
   assert.equal(schedule[0].date, "2026-12-05T19:00:00-05:00");
 });
+
+test("PWHL scores keep the official result when a later video repeats the game", () => {
+  const games = parsePwhlSchedule(
+    `<h2>Preseason</h2>
+    <a href="/en/stats/game-center/367">
+      <span>MINNESOTA FROST</span><span>3</span>
+      <span>SAN JOSE SEA LIONS</span><span>1</span>
+      <span>Sat, Dec 05</span><span>Final</span>
+    </a>
+    <a href="/en/videos/frost-sea-lions-highlights">
+      Minnesota Frost vs. San Jose Sea Lions Game Highlights Dec 05
+    </a>`,
+    "2026-12-07T15:13:46Z",
+    "https://www.thepwhl.com/en/scores",
+  );
+
+  assert.equal(games.length, 1);
+  assert.equal(games[0].status, "Final");
+  assert.equal(games[0].competitionNote, undefined);
+  assert.equal(games[0].competitors[0].score, "3");
+  assert.equal(games[0].competitors[1].score, "1");
+  assert.equal(
+    games[0].url,
+    "https://www.thepwhl.com/en/stats/game-center/367",
+  );
+});
