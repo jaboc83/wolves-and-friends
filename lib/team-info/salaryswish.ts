@@ -10,7 +10,7 @@ export type RosterSalaryResponse = SalarySwishRoster & {
 };
 
 export const salarySeasonLabel = (year: number, league = "") =>
-  league === "baseball/mlb"
+  league === "baseball/mlb" || league === "soccer/usa.1"
     ? String(year)
     : `${year}-${String(year + 1).slice(-2)}`;
 
