@@ -567,22 +567,20 @@ export default function RosterPanel({
             {depth.salarySourceUrl && (
               <>
                 ·{" "}
-                <a
-                  href={depth.salarySourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a href={depth.salarySourceUrl} target="_blank" rel="noreferrer">
                   {teamId === "lynx"
                     ? "Her Hoop Stats"
                     : teamId === "frost"
                       ? "PWHLPA"
-                      : league === "hockey/nhl"
-                    ? "CapWages"
-                    : league === "baseball/mlb"
-                      ? "FanGraphs"
-                      : league === "soccer/eng.1"
-                        ? "SalarySport"
-                        : "SalarySwish"}{" "}
+                      : teamId === "loons"
+                        ? "MLSPA"
+                        : league === "hockey/nhl"
+                          ? "CapWages"
+                          : league === "baseball/mlb"
+                            ? "FanGraphs"
+                            : league === "soccer/eng.1"
+                              ? "SalarySport"
+                              : "SalarySwish"}{" "}
                   ↗
                 </a>{" "}
               </>
@@ -597,6 +595,11 @@ export default function RosterPanel({
           {depth.salarySourceUrl && league === "soccer/eng.1" && (
             <p className="panel-note">
               Reported annual basic wages in GBP; bonuses excluded.
+            </p>
+          )}
+          {depth.salarySourceUrl && teamId === "loons" && (
+            <p className="panel-note">
+              MLSPA annual base salary in USD; guaranteed bonuses excluded.
             </p>
           )}
           {depth.salarySourceUrl && teamId === "lynx" && (

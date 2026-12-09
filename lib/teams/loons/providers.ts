@@ -18,6 +18,7 @@ export const loonsProviders = {
   espnTeamId: "17362",
   powerRankingSource: "simmons-mls",
   urls: {
+    salary: "https://www.mlsplayers.org/salary-guide",
     // `{year}` is replaced with the published season year.
     officialCalendar:
       "https://images.mlssoccer.com/raw/upload/assets/min/calendar/mnufc{year}.ics",

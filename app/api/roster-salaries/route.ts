@@ -3,6 +3,7 @@ import { isTeamId } from "../../../lib/teams/teams";
 import { parseCapWagesRoster } from "../../../lib/team-info/capwages";
 import { parseFanGraphsRoster } from "../../../lib/team-info/fangraphs";
 import { parseHerHoopStatsRoster } from "../../../lib/team-info/herhoopstats";
+import { parseMlspaRoster } from "../../../lib/team-info/mlspa";
 import { parsePwhlpaRoster } from "../../../lib/team-info/pwhlpa";
 import { parseSalarySportRoster } from "../../../lib/team-info/salarysport";
 import { parseSpotracRoster } from "../../../lib/team-info/spotrac";
@@ -77,19 +78,21 @@ async function fetchSalaries(
     }
   }
   const roster =
-    hostname === "capwages.com"
-      ? parseCapWagesRoster(html, year)
-      : hostname === "www.fangraphs.com"
-        ? parseFanGraphsRoster(html, year)
-        : hostname === "salarysport.com"
-          ? parseSalarySportRoster(html, year)
-          : hostname === "www.spotrac.com"
-            ? parseSpotracRoster(html, year)
-            : hostname === "www.pwhlpa.com"
-              ? parsePwhlpaRoster(pages, year)
-              : hostname === "herhoopstats.com"
-                ? parseHerHoopStatsRoster(html, year)
-                : parseSalarySwishRoster(html, year);
+    hostname === "www.mlsplayers.org"
+      ? parseMlspaRoster(html, year)
+      : hostname === "capwages.com"
+        ? parseCapWagesRoster(html, year)
+        : hostname === "www.fangraphs.com"
+          ? parseFanGraphsRoster(html, year)
+          : hostname === "salarysport.com"
+            ? parseSalarySportRoster(html, year)
+            : hostname === "www.spotrac.com"
+              ? parseSpotracRoster(html, year)
+              : hostname === "www.pwhlpa.com"
+                ? parsePwhlpaRoster(pages, year)
+                : hostname === "herhoopstats.com"
+                  ? parseHerHoopStatsRoster(html, year)
+                  : parseSalarySwishRoster(html, year);
   return {
     ...roster,
     team,
