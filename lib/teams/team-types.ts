@@ -113,7 +113,7 @@ export type TeamProviders = {
   // Additional channels shown in the team's latest videos.
   extraYoutube?: readonly TeamYoutube[];
   socialTags?: readonly string[];
-  bluesky?: { list: string; pattern: RegExp };
+  bluesky?: { list: string; pattern: RegExp; authors?: readonly string[] };
   // Numeric ESPN team id (injuries API, own-team detection in game competitors).
   espnTeamId?: string;
   // Extra ESPN league slugs (cups, continental competitions) mapped to display names.
