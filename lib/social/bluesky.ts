@@ -1,10 +1,10 @@
 // Parses public Bluesky posts into filtered, team-tagged social stories.
 import type { Story } from "../feeds/feed-types";
-import { TEAM_IDS, type TeamId } from "../teams/teams";
-import { wolvesProviders } from "../teams/wolves/providers";
-import { blueskyImageUrl } from "./bluesky-images";
-import { parseBlueskyQuote, type BlueskyEmbed } from "./bluesky-quote";
-import { socialQueue, SOCIAL_QUEUE_LIMIT } from "./social-queue";
+import { TEAM_IDS, type TeamId } from "../teams/teams.ts";
+import { wolvesProviders } from "../teams/wolves/providers.ts";
+import { blueskyImageUrl } from "./bluesky-images.ts";
+import { parseBlueskyQuote, type BlueskyEmbed } from "./bluesky-quote.ts";
+import { socialQueue, SOCIAL_QUEUE_LIMIT } from "./social-queue.ts";
 type BlueskyPost = {
   record?: { text?: string; reply?: unknown; createdAt?: string };
   author?: { handle?: string; displayName?: string; avatar?: string };
@@ -106,13 +106,12 @@ export function parseBlueskyFeed(
     ];
   });
 }
-export async function wolvesBluesky(limit = SOCIAL_QUEUE_LIMIT) {
+async function wolvesBlueskySource(url: string, limit: number) {
   const stories: Story[] = [];
   let cursor = "";
   for (let page = 0; page < 5; page++) {
     const r = await fetch(
-      "https://public.api.bsky.app/xrpc/app.bsky.feed.getListFeed?list=" +
-        encodeURIComponent(wolvesList) +
+      url +
         "&limit=100" +
         (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
       { signal: AbortSignal.timeout(10000) },
@@ -120,13 +119,43 @@ export async function wolvesBluesky(limit = SOCIAL_QUEUE_LIMIT) {
     if (!r.ok) throw Error("Bluesky feed unavailable");
     const json = (await r.json()) as BlueskyResponse;
     stories.push(...parseBlueskyFeed(json));
-    cursor = json.cursor || "";
-    if (!cursor || socialQueue(stories, limit).length >= limit) break;
+    const next = json.cursor || "";
+    if (
+      !next ||
+      next === cursor ||
+      socialQueue(stories, limit).length >= limit
+    )
+      break;
+    cursor = next;
   }
-  const latest = [...new Map(stories.map((s) => [s.url, s])).values()]
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-    .slice(0, limit);
-  return latest;
+  return socialQueue(stories, limit);
+}
+
+export async function wolvesBluesky(limit = SOCIAL_QUEUE_LIMIT) {
+  const api = "https://public.api.bsky.app/xrpc/app.bsky.feed.";
+  const results = await Promise.allSettled([
+    wolvesBlueskySource(
+      api + "getListFeed?list=" + encodeURIComponent(wolvesList),
+      limit,
+    ),
+    ...wolvesProviders.bluesky.authors.map((actor) =>
+      wolvesBlueskySource(
+        api +
+          "getAuthorFeed?actor=" +
+          encodeURIComponent(actor) +
+          "&filter=posts_no_replies",
+        limit,
+      ),
+    ),
+  ]);
+  if (results.every((result) => result.status === "rejected"))
+    throw Error("Bluesky feed unavailable");
+  return socialQueue(
+    results.flatMap((result) =>
+      result.status === "fulfilled" ? result.value : [],
+    ),
+    limit,
+  );
 }
 
 export async function taggedBluesky(team: TeamId, tag: string) {
