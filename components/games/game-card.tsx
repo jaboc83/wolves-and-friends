@@ -206,11 +206,11 @@ export default function GameCard({
           </div>
         </div>
         <div className="game-meta">
-          <span className={g.state === "in" ? "live" : ""}>
+          <span className={!pagesMode && g.state === "in" ? "live" : ""}>
             {g.state === "post" ? (
               <time dateTime={g.date}>{eventDateLabel(g, timeZone)}</time>
             ) : g.state === "in" ? (
-              g.eventOnly ? (
+              pagesMode ? "Result pending" : g.eventOnly ? (
                 "IN PROGRESS"
               ) : (
                 "LIVE"
@@ -595,16 +595,16 @@ export default function GameCard({
                   </small>
                 )}
             </span>
+            {pagesMode && today && g.state !== "post" && detailsUrl && (
+              <a className="snapshot-game-link" href={detailsUrl} target="_blank" rel="noreferrer"
+                aria-label={`Game details: ${g.name}`} onClick={(event) => event.stopPropagation()}>
+                Game details ↗
+              </a>
+            )}
           </span>
           <span className="expand-chevron" aria-hidden="true">
             <ChevronDown size={16} strokeWidth={2.5} />
           </span>
-          {pagesMode && today && g.state !== "post" && detailsUrl && (
-            <a className="snapshot-game-link" href={detailsUrl} target="_blank" rel="noreferrer"
-              aria-label={`Game details: ${g.name}`} onClick={(event) => event.stopPropagation()}>
-              Game details ↗
-            </a>
-          )}
           {hasBadges && (
             <span className="game-card-ribbon compact-card-ribbon">
               <GameBadges game={g} />
