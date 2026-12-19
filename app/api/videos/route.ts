@@ -1,22 +1,18 @@
-// API route for fetching social media posts. Returns the latest posts from various social platforms or an error if unavailable.
-import { socialTags } from "../../../lib/social/social-tags";
-import { taggedBluesky, wolvesBluesky } from "../../../lib/social/bluesky";
-import { socialFeedQueue, socialQueue } from "../../../lib/social/social-queue";
+// Public team and tournament YouTube videos, fetched server-side.
+import { socialFeedQueue } from "../../../lib/social/social-queue";
 import type { Story } from "../../../lib/feeds/feed-types";
 import { marchMadnessVideos, officialYoutubePosts } from "../../../lib/feeds/youtube";
-type SocialData = {
+type VideoData = {
   posts: Story[];
   marchVideos: Story[];
-  unavailable: string[];
   youtubeUnavailable: string[];
   checked: string;
 };
-let cached: SocialData | null = null;
-let inflight: Promise<SocialData> | null = null;
+let cached: VideoData | null = null;
+let inflight: Promise<VideoData> | null = null;
 
-async function collect(): Promise<SocialData> {
-  const posts: Story[] = [],
-    unavailable: string[] = [];
+async function collect(): Promise<VideoData> {
+  const posts: Story[] = [];
   let youtubeUnavailable: string[] = [];
   let marchVideos: Story[] = [];
   await Promise.all([
@@ -27,33 +23,11 @@ async function collect(): Promise<SocialData> {
       posts.push(...data.posts);
       youtubeUnavailable = data.unavailable;
     }),
-    wolvesBluesky()
-      .then((s) => {
-        posts.push(...s);
-      })
-      .catch(() => {
-        unavailable.push("wolves");
-      }),
-    ...socialTags.map(async ({ team, tags }) => {
-      const results = await Promise.allSettled(
-        tags.map((tag) => taggedBluesky(team, tag)),
-      );
-      if (results.some((result) => result.status === "rejected"))
-        unavailable.push(team);
-      posts.push(
-        ...socialQueue(
-          results.flatMap((result) =>
-            result.status === "fulfilled" ? result.value : [],
-          ),
-        ),
-      );
-    }),
   ]);
   const merged = [...posts, ...(cached?.posts || [])];
   return {
     posts: socialFeedQueue(merged),
     marchVideos: marchVideos.length ? marchVideos : cached?.marchVideos || [],
-    unavailable,
     youtubeUnavailable,
     checked: new Date().toISOString(),
   };

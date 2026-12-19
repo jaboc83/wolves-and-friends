@@ -19,7 +19,6 @@ export const twinsProviders = {
     name: "Minnesota Twins",
     channel: "UCkXEh3jSl4oB1mQqjIePfTg",
   },
-  socialTags: ["#MNTwins"],
   espnTeamId: "9",
   powerRankingSource: "cbs-mlb",
   urls: {

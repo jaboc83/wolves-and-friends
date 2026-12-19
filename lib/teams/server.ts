@@ -5,7 +5,6 @@ import { wildServer } from "./wild/server";
 import { vikingsServer } from "./vikings/server";
 import { twinsServer } from "./twins/server";
 import { loonsServer } from "./loons/server";
-import { palaceServer } from "./palace/server";
 import { discServer } from "./disc/server";
 import { frostServer } from "./frost/server";
 
@@ -15,7 +14,6 @@ export const teamServerHooks: readonly TeamServerHooks[] = [
   vikingsServer,
   twinsServer,
   loonsServer,
-  palaceServer,
   discServer,
   frostServer,
 ];

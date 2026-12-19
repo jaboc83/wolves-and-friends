@@ -373,16 +373,6 @@
   display: inline-block;
 }
 
-.mobile-social-link {
-  display: none;
-}
-.message-feed {
-  scroll-margin-top: 20px;
-  min-width: 0;
-}
-.message-feed .story-content {
-  overflow-wrap: anywhere;
-}
 @media (max-width: 800px) {
   .columns {
     display: flex;
@@ -399,48 +389,4 @@
     width: 100%;
     min-width: 0;
   }
-  .headlines-content .message-feed {
-    display: block;
-    visibility: visible;
-    width: 100%;
-    margin-top: 0;
-    margin-bottom: 24px;
-    padding: 16px;
-  }
-  .mobile-social-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0 0 16px;
-    padding: 10px 12px;
-    border: 1px solid var(--line, #d1dbd4);
-    border-radius: 6px;
-    background: var(--surface, #fffefb);
-    color: var(--ink, #244f69);
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .message-feed .message-post {
-    gap: 10px;
-  }
-  .message-feed .story-meta {
-    flex-wrap: wrap;
-  }
-  .message-feed .story-bottom {
-    gap: 10px;
-  }
-  .message-feed .post-avatar {
-    flex-shrink: 0;
-  }
-}
-
-.message-feed {
-  display: block !important;
-  visibility: visible !important;
-  min-height: 80px;
-  content-visibility: visible !important;
-}
-.headlines-content .message-feed {
-  position: relative;
-  isolation: isolate;
 }

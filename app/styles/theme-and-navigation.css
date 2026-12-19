@@ -138,7 +138,6 @@
   .headline-column {
     display: contents;
   }
-  #latest-messages,
   .headline-column > * {
     order: 0;
   }

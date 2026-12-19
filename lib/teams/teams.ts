@@ -5,7 +5,6 @@ import { wildProfile } from "./wild/profile.ts";
 import { vikingsProfile } from "./vikings/profile.ts";
 import { twinsProfile } from "./twins/profile.ts";
 import { loonsProfile } from "./loons/profile.ts";
-import { palaceProfile } from "./palace/profile.ts";
 import { discProfile } from "./disc/profile.ts";
 import { lynxProfile } from "./lynx/profile.ts";
 import { frostProfile } from "./frost/profile.ts";
@@ -16,7 +15,6 @@ export const TEAM_IDS = {
   VIKINGS: "vikings",
   TWINS: "twins",
   LOONS: "loons",
-  PALACE: "palace",
   DISC: "disc",
   LYNX: "lynx",
   FROST: "frost",
@@ -35,7 +33,6 @@ export const teams = [
   vikingsProfile,
   twinsProfile,
   loonsProfile,
-  palaceProfile,
   discProfile,
   lynxProfile,
   frostProfile,

@@ -1,4 +1,4 @@
-// Dashboard news column: story list, social posts, YouTube headlines, and loading/error/empty states.
+// Dashboard news column: story list, YouTube headlines, and loading/error/empty states.
 "use client";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -16,11 +16,6 @@ type NewsMode = "stories" | "loading" | "error" | "empty";
 type NewsSectionState = {
   active: DashboardPageId;
   timeZone: string;
-  teamName?: string;
-  socialPosts: Story[];
-  socialUnavailable: string[];
-  socialRefreshing: boolean;
-  socialRefreshError: boolean;
   youtubeHeadlines: Story[];
   youtubeUnavailable: string[];
   displayed: Story[];
@@ -45,7 +40,6 @@ type NewsSectionActions = {
   setSearch: (value: string) => void;
   setShowRead: (value: boolean) => void;
   toggleOlder: () => void;
-  refreshSocial: (force?: boolean) => unknown;
 };
 
 type NewsSectionProps = {
@@ -81,59 +75,6 @@ export default function NewsSection({
     <section className="news">
       <div className="headlines-content">
         <div className="ultrawide-left-column">
-          <section
-            id="latest-messages"
-            className="message-feed"
-            aria-label="Latest Social Media"
-          >
-            <div className="social-heading">
-              <h2>Latest Social Media</h2>
-              <button
-                type="button"
-                className="social-refresh"
-                onClick={() => void actions.refreshSocial(true)}
-                disabled={state.socialRefreshing}
-                aria-label="Refresh latest social media"
-                title={
-                  state.socialRefreshing
-                    ? "Refreshing social posts…"
-                    : "Refresh social posts"
-                }
-                aria-busy={state.socialRefreshing}
-              >
-                <span
-                  aria-hidden="true"
-                  className={state.socialRefreshing ? "refresh-spinning" : ""}
-                >
-                  ↻
-                </span>
-              </button>
-            </div>
-            <p className="feed-description">
-              {state.active === "all"
-                ? "Latest posts for your teams · Bluesky"
-                : state.teamName + " posts"}
-            </p>
-            {state.socialRefreshError && (
-              <p className="feed-description" role="status">
-                Social posts could not refresh. Try again shortly.
-              </p>
-            )}
-            {state.socialPosts.length ? (
-              state.socialPosts.map(story)
-            ) : (
-              <p className="feed-description">
-                No unread matching posts in the current feed.
-              </p>
-            )}
-            {state.socialUnavailable.some(
-              (id) => state.active === "all" || state.active === id,
-            ) && (
-              <p className="feed-description">
-                Some social feeds are unavailable; cached posts may remain.
-              </p>
-            )}
-          </section>
           {teamDetails}
           <div className="news-resources">
             <details className="community-panel">

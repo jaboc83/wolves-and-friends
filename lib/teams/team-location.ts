@@ -63,43 +63,6 @@ const groups: [string, string, string][] = [
   ["hockey", "Canucks", "Vancouver"],
   ["hockey", "Golden Knights", "Vegas"],
 ];
-const clubs: [string, string, string][] = [
-  ["anadolu efes|anadolu efes istanbul", "Istanbul", "Turkey"],
-  ["fenerbahce|fenerbahce beko", "Istanbul", "Turkey"],
-  ["olympiacos", "Piraeus", "Greece"],
-  ["panathinaikos", "Athens", "Greece"],
-  ["real madrid", "Madrid", "Spain"],
-  ["barcelona|fc barcelona", "Barcelona", "Spain"],
-  ["baskonia|saski baskonia", "Vitoria-Gasteiz", "Spain"],
-  ["partizan|partizan belgrade", "Belgrade", "Serbia"],
-  ["crvena zvezda|crvena zvezda belgrade", "Belgrade", "Serbia"],
-  ["bayern munich|bayern munchen|fc bayern munchen", "Munich", "Germany"],
-  ["virtus bologna", "Bologna", "Italy"],
-  ["asvel|lyon-villeurbanne", "Villeurbanne", "France"],
-  ["paris|paris basketball", "Paris", "France"],
-  ["monaco|as monaco", "Monaco", "Monaco"],
-  ["rytas|vilniaus rytas|rytas vilnius", "Vilnius", "Lithuania"],
-  ["neptunas|klaipedos neptunas", "Klaipėda", "Lithuania"],
-  ["lietkabelis|panevezio lietkabelis", "Panevėžys", "Lithuania"],
-  ["crystal palace", "London", "England"],
-  [
-    "arsenal|chelsea|tottenham|tottenham hotspur|fulham|brentford|west ham|west ham united",
-    "London",
-    "England",
-  ],
-  ["manchester city|manchester united", "Manchester", "England"],
-  ["liverpool|everton", "Liverpool", "England"],
-  ["aston villa", "Birmingham", "England"],
-  ["wolves|wolverhampton|wolverhampton wanderers", "Wolverhampton", "England"],
-  ["brighton|brighton & hove albion", "Brighton and Hove", "England"],
-  ["newcastle|newcastle united", "Newcastle upon Tyne", "England"],
-  ["nottingham forest", "Nottingham", "England"],
-  ["leeds|leeds united", "Leeds", "England"],
-  ["bournemouth|afc bournemouth", "Bournemouth", "England"],
-  ["hoffenheim|tsg hoffenheim|tsg 1899 hoffenheim", "Sinsheim", "Germany"],
-  ["lyon|olympique lyonnais", "Lyon", "France"],
-  ["beşiktaş|besiktas|beşiktaş jk|besiktas jk", "Istanbul", "Turkey"],
-];
 const key = (s: string) =>
   s
     .normalize("NFD")
@@ -195,7 +158,7 @@ export function compactTeamLocation(location: string): string {
 export function teamLocation(
   teamId: TeamId,
   name: string,
-  league: string,
+  _league: string,
   isOwn = false,
 ): string {
   if (teamId === "disc") return "";
@@ -221,25 +184,5 @@ export function teamLocation(
             normalized === key(alias) || normalized.endsWith(" " + key(alias)),
         ),
   );
-  if (franchise) return franchise[2];
-  if (teamId !== "palace") return "";
-  const club = clubs.find(([aliases]) =>
-    aliases.split("|").some((alias) => {
-      const normalizedAlias = key(alias);
-      return (
-        normalized === normalizedAlias ||
-        normalized.startsWith(normalizedAlias + " ")
-      );
-    }),
-  );
-  if (!club) return "";
-  const domestic =
-    /\bLKL\b|Lithuanian|Premier League|FA Cup|League Cup|Carabao|Community Shield/i.test(
-      league,
-    );
-  return domestic
-    ? club[1]
-    : club[1] === club[2]
-      ? club[1]
-      : club[1] + ", " + club[2];
+  return franchise?.[2] || "";
 }

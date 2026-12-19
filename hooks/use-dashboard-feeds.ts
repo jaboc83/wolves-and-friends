@@ -1,4 +1,4 @@
-// Client hook that loads and polls same-origin feeds (news, scores, social, rosters) and keeps preferences in localStorage.
+// Client hook that loads and polls same-origin feeds (news, scores, videos, rosters) and keeps preferences in localStorage.
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { mergeScoreUpdates } from "../lib/games/merge-score";
@@ -25,7 +25,6 @@ import type { HubData, Story, Game } from "../lib/feeds";
 import type { TeamInfo } from "../lib/team-info";
 import { activeHub, activeStories } from "../lib/dashboard/content-policy";
 import { socialFeedQueue } from "../lib/social/social-queue";
-import { isLocalSocialImage } from "../lib/social/bluesky-images";
 import {
   loadedNewsData,
   newsForTeam,
@@ -47,29 +46,6 @@ import {
   DASHBOARD_PAGE_IDS,
   type DashboardPageId,
 } from "../lib/dashboard/page-id";
-const emptyHub: HubData = {
-  checked: "",
-  stories: [],
-  games: [],
-  health: [],
-};
-function retainAvatars(next: HubData, previous?: HubData | null): HubData {
-  const key = (s: Story) =>
-    s.url.split("/profile/")[1]?.split("/post/")[0] || s.source;
-  const known = new Map<string, string>(
-    [...(previous?.stories || [])]
-      .filter((s) => s.kind === "social" && isLocalSocialImage(s.avatar))
-      .map((s) => [key(s), s.avatar!]),
-  );
-  return {
-    ...next,
-    stories: next.stories.map((s) =>
-      s.kind === "social" && !isLocalSocialImage(s.avatar)
-        ? { ...s, avatar: known.get(key(s)) }
-        : s,
-    ),
-  };
-}
 export function useDashboardFeeds(active: DashboardPageId) {
   const [data, setData] = useState<HubData | null>(null);
   const [teamInfo, setTeamInfo] = useState<TeamInfo[]>([]);
@@ -79,9 +55,8 @@ export function useDashboardFeeds(active: DashboardPageId) {
   const [newsStatus, setNewsStatus] = useState<
     Partial<Record<TeamId, "loading" | "ready" | "error">>
   >({});
-  const [socialData, setSocialData] = useState<Story[]>([]);
+  const [videoData, setVideoData] = useState<Story[]>([]);
   const [marchVideos, setMarchVideos] = useState<Story[]>([]);
-  const [socialUnavailable, setSocialUnavailable] = useState<string[]>([]);
   const [youtubeUnavailable, setYoutubeUnavailable] = useState<string[]>([]);
   const [liveGames, setLiveGames] = useState<Game[]>([]);
   const [scoreCheck, setScoreCheck] = useState("");
@@ -180,15 +155,11 @@ export function useDashboardFeeds(active: DashboardPageId) {
       }
     });
   }
-  const [socialRefreshing, setSocialRefreshing] = useState(false);
-  const [socialRefreshError, setSocialRefreshError] = useState(false);
-  function refreshSocial(force = false) {
-    return once("social", async () => {
-      setSocialRefreshing(true);
-      setSocialRefreshError(false);
+  function refreshVideos(force = false) {
+    return once("videos", async () => {
       try {
         const r = await requests.current.fetch(
-          force ? "/api/social?refresh=1" : "/api/social",
+          force ? "/api/videos?refresh=1" : "/api/videos",
           {
             credentials: "omit",
             referrerPolicy: "no-referrer",
@@ -199,33 +170,28 @@ export function useDashboardFeeds(active: DashboardPageId) {
         const d = (await r.json()) as {
           posts: Story[];
           marchVideos?: Story[];
-          unavailable: string[];
           youtubeUnavailable?: string[];
         };
-        setSocialData((previous) => {
-          const next = socialFeedQueue([...d.posts, ...previous]);
-          const merged = retainAvatars(
-            { ...emptyHub, stories: activeStories(next) } as HubData,
-            { ...emptyHub, stories: previous } as HubData,
-          ).stories;
+        setVideoData((previous) => {
+          const merged = socialFeedQueue(
+            activeStories([...d.posts, ...previous]).filter(
+              (post) => post.socialPlatform === "youtube",
+            ),
+          );
           try {
-            writeStored("wf-social-cache", merged);
+            writeStored("wf-video-cache", merged);
           } catch {}
           return merged;
         });
-        setSocialUnavailable(d.unavailable);
         if (d.marchVideos?.length) setMarchVideos(d.marchVideos);
         setYoutubeUnavailable(d.youtubeUnavailable || []);
       } catch (error) {
         void recordRequestDiagnostic(
-          "Social feed request",
+          "Video feed request",
           teams.map((t) => t.id),
           error,
         );
-        setSocialUnavailable(teams.map((t) => t.id));
-        setSocialRefreshError(true);
-      } finally {
-        setSocialRefreshing(false);
+        setYoutubeUnavailable(teams.map((t) => t.id));
       }
     });
   }
@@ -461,7 +427,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
       await Promise.all([
         refreshInfo(),
         refreshScores(),
-        refreshSocial(),
+        refreshVideos(),
         refreshSchedules().then(() => {
           if (requests.current.running) return refreshOdds();
         }),
@@ -508,7 +474,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
       void refreshMarchMadness(true);
     } else {
       void refreshScores();
-      void refreshSocial();
+      void refreshVideos();
     }
   }
   const pollingCallbacks = useRef({ refresh, refreshLive });
@@ -525,7 +491,11 @@ export function useDashboardFeeds(active: DashboardPageId) {
       const cachedStats = readPlayerStatsCache(browserStorage);
       rosterLoader.current.seed(cachedStats);
       setPlayerStats(cachedStats);
-      setSocialData(readStored("wf-social-cache", isStories, []));
+      setVideoData(
+        readStored("wf-video-cache", isStories, []).filter(
+          (post) => post.socialPlatform === "youtube",
+        ),
+      );
       setData(readStored<HubData | null>("wf-cache", isHubData, null));
     });
     const stopPolling = pollPublicFeeds(
@@ -541,9 +511,8 @@ export function useDashboardFeeds(active: DashboardPageId) {
   return {
     data,
     teamInfo,
-    socialData,
+    videoData,
     marchVideos,
-    socialUnavailable,
     youtubeUnavailable,
     liveGames,
     scoreCheck,
@@ -557,9 +526,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
     playerStatsStatus,
     marchData,
     marchUnavailable,
-    socialRefreshing,
-    socialRefreshError,
-    refreshSocial,
+    refreshVideos,
     refreshRosterStats,
     selectPage,
   };

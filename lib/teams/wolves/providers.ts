@@ -65,12 +65,6 @@ export const wolvesProviders = {
       playlist: "UULFrJDtuLC6O7KtMs2IrnuffQ",
     },
   ],
-  bluesky: {
-    authors: ["nbasarah.bsky.social"], // Sarah Todd, Star Tribune Timberwolves beat writer
-    list: "at://did:plc:7giugsiydb7mj2j3a5u6nuyn/app.bsky.graph.list/3lal4p6r7w62f",
-    pattern:
-      /timberwolves|\bwolves\b|timbies|anthony edwards|\bant\b|naz reid|jaden mcdaniels|rudy gobert|lamelo ball|jonathan kuminga|chris finch|ayo dosunmu|canis hoopus/i,
-  },
   espnTeamId: "16",
   powerRankingSource: "cbs-nba",
   urls: {

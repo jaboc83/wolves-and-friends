@@ -56,9 +56,6 @@
   .headline-column {
     display: contents;
   }
-  #latest-messages {
-    order: 0;
-  }
   .headline-column > * {
     order: 1;
   }

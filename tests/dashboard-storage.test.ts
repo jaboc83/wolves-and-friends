@@ -41,13 +41,13 @@ test("invalid or unavailable storage uses the fallback", () => {
 });
 
 test("retired team selections fall back to All while active pages are preserved", () => {
-  for (const id of ["zalgiris", "usmnt"]) {
+  for (const id of ["zalgiris", "usmnt", "palace"]) {
     assert.equal(
       restoreStoredPage({ getItem: () => id }, isDashboardPageId, "all"),
       "all",
     );
   }
-  for (const id of ["wolves", "frost", "all", "march-madness"]) {
+  for (const id of ["wolves", "frost", "loons", "all", "march-madness"]) {
     assert.equal(
       restoreStoredPage({ getItem: () => id }, isDashboardPageId, "all"),
       id,

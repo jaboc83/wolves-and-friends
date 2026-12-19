@@ -14,7 +14,6 @@ export const frostProviders = {
     name: "Minnesota Frost",
     page: "https://www.youtube.com/@PWHL_Minnesota",
   },
-  socialTags: ["#MinnesotaFrost"],
   salarySeason: "2025-26",
   season: {
     name: "2026–27 regular season",

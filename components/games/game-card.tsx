@@ -33,7 +33,6 @@ const patterns: Record<string, RegExp> = {
   vikings: /vikings/i,
   twins: /twins/i,
   loons: /minnesota|mnufc/i,
-  palace: /palace/i,
   lynx: /lynx/i,
   frost: /frost/i,
 };

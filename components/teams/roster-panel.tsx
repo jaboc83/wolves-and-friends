@@ -75,11 +75,6 @@ const rosterExternalLinks: Partial<Record<string, RosterExternalLinks>> = {
       "https://www.mlssoccer.com/clubs/minnesota-united-fc/stats/",
     draftInfo: "https://www.spotrac.com/mls/draft",
   },
-  palace: {
-    contracts: "https://www.spotrac.com/epl/crystal-palace/yearly",
-    advancedStats:
-      "https://theanalyst.com/football/team/scm-31/crystal-palace/stats",
-  },
 };
 
 const defaultSortDirection = (column: string): "asc" | "desc" =>

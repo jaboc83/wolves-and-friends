@@ -13,7 +13,6 @@ export const lynxProviders = {
     name: "Minnesota Lynx",
     channel: "UC3rZAG71b0xSrWdn6NCvbkQ",
   },
-  socialTags: ["#MinnesotaLynx"],
   espnTeamId: "8",
   salarySeason: "2026",
   urls: {

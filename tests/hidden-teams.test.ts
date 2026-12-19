@@ -9,7 +9,7 @@ import {
 
 test("hidden teams persist in browser storage and ignore invalid ids", () => {
   const values = new Map<string, string>([
-    ["wf-hidden-teams", JSON.stringify(["frost", "nope", 3, "wolves"])],
+    ["wf-hidden-teams", JSON.stringify(["frost", "nope", 3, "wolves", "palace"])],
   ]);
   const storage = {
     getItem: (key: string) => values.get(key) ?? null,
