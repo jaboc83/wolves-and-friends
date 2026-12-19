@@ -1,6 +1,7 @@
 // Client hook that loads and polls same-origin feeds (news, scores, videos, rosters) and keeps preferences in localStorage.
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { pagesMode } from "../lib/browser/pages-mode";
 import { mergeScoreUpdates } from "../lib/games/merge-score";
 import {
   createPublicRequests,
@@ -59,6 +60,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
   const [marchVideos, setMarchVideos] = useState<Story[]>([]);
   const [youtubeUnavailable, setYoutubeUnavailable] = useState<string[]>([]);
   const [liveGames, setLiveGames] = useState<Game[]>([]);
+  const [snapshotChecked, setSnapshotChecked] = useState("");
   const [scoreCheck, setScoreCheck] = useState("");
   const [scoreError, setScoreError] = useState(false);
   const [marchData, setMarchData] = useState<MarchData | null>(null);
@@ -174,7 +176,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
         };
         setVideoData((previous) => {
           const merged = socialFeedQueue(
-            activeStories([...d.posts, ...previous]).filter(
+            activeStories(pagesMode ? d.posts : [...d.posts, ...previous]).filter(
               (post) => post.socialPlatform === "youtube",
             ),
           );
@@ -282,6 +284,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
     if (!force && Date.now() - (newsChecked.current.get(id) || 0) < 300000)
       return Promise.resolve();
     return once("news:" + id, async () => {
+      if (pagesMode) return fetchAllNews(force);
       setNewsStatus((s) => ({ ...s, [id]: "loading" }));
       try {
         const response = await requests.current.fetch(newsPageUrl(id), {
@@ -307,7 +310,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
   function fetchAllNews(force = false) {
     const ids = teams.map((team) => team.id);
     const pagesFresh = () =>
-      ids.every(
+      pagesMode ? Boolean(newsSource.current && Date.now() - newsSource.current.checked < 300000) : ids.every(
         (id) => Date.now() - (newsChecked.current.get(id) || 0) < 300000,
       );
     if (!force && pagesFresh()) return Promise.resolve();
@@ -355,6 +358,12 @@ export function useDashboardFeeds(active: DashboardPageId) {
         const d = activeHub((await r.json()) as HubData);
         void recordFeedDiagnostics(d.health);
         setData((previous) => {
+          if (pagesMode) {
+            try {
+              writeStored("wf-cache", d);
+            } catch {}
+            return d;
+          }
           const merged = {
             ...(previous || d),
             games: mergeScoreUpdates(previous?.games || [], d.games),
@@ -400,7 +409,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
   }
   const marchChecked = useRef(0);
   function refreshMarchMadness(force = false) {
-    if (!force && Date.now() - marchChecked.current < 60000)
+    if (!force && Date.now() - marchChecked.current < (pagesMode ? 300000 : 60000))
       return Promise.resolve();
     return once("march-madness", async () => {
       try {
@@ -420,16 +429,30 @@ export function useDashboardFeeds(active: DashboardPageId) {
     });
   }
   const dashboardChecked = useRef(0);
+  function refreshSnapshotTimestamp() {
+    if (!pagesMode) return;
+    return once("snapshot-time", async () => {
+      try {
+        const response = await requests.current.fetch("/api/pages-meta", {cache: "no-cache"});
+        if (response.ok) {
+          const meta: {checkedAt?: string} = await response.json();
+          if (meta.checkedAt && Number.isFinite(Date.parse(meta.checkedAt)))
+            setSnapshotChecked(meta.checkedAt);
+        }
+      } catch { /* Feed sections retain their own timestamps if metadata fails. */ }
+    });
+  }
   function refreshDashboardContent(force = false) {
     if (!force && Date.now() - dashboardChecked.current < 300000)
       return Promise.resolve();
     return once("dashboard-content", async () => {
       await Promise.all([
         refreshInfo(),
-        refreshScores(),
+        !pagesMode && refreshScores(),
+        refreshSnapshotTimestamp(),
         refreshVideos(),
         refreshSchedules().then(() => {
-          if (requests.current.running) return refreshOdds();
+          if (!pagesMode && requests.current.running) return refreshOdds();
         }),
       ]);
       dashboardChecked.current = Date.now();
@@ -470,6 +493,7 @@ export function useDashboardFeeds(active: DashboardPageId) {
     });
   }
   function refreshLive() {
+    if (pagesMode) return;
     if (activePage.current === "march-madness") {
       void refreshMarchMadness(true);
     } else {
@@ -510,11 +534,13 @@ export function useDashboardFeeds(active: DashboardPageId) {
   }, []);
   return {
     data,
+    refresh,
     teamInfo,
     videoData,
     marchVideos,
     youtubeUnavailable,
     liveGames,
+    snapshotChecked,
     scoreCheck,
     scoreError,
     loading,

@@ -1,5 +1,6 @@
 // Horizontally scrolling row of video thumbnails for the latest official YouTube uploads.
 "use client";
+import { pagesImage, pagesMode } from "../../lib/browser/pages-mode";
 import { useRef } from "react";
 import type { Story } from "../../lib/feeds";
 
@@ -67,7 +68,7 @@ export default function VideoCarousel({
               title={video.title}
             >
               <span className="video-thumb">
-                {video.thumbnail && (
+                {video.thumbnail && (!pagesMode || pagesImage(video.thumbnail)) && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={video.thumbnail}

@@ -4,7 +4,7 @@ A public sports hub for Wolves, Wild, Vikings, Twins, Loons, Disc Golf, Lynx, an
 
 Live website: https://wolvesandfriends.moening.org/
 
-This private repository is the shared source code. The live website is hosted through Sites. Automatic deployment triggers are disabled; deployment requires an explicit request to ChatGPT. Merging a pull request or pushing to GitHub does not deploy. See [Manual deployment](DEPLOYMENT.md).
+This public repository is the shared source code. The existing custom domain is hosted through Sites and is deployed manually on request; a merge does not publish to that host. The separate GitHub Pages build publishes scheduled snapshots once Pages is enabled.
 
 ## Understand the architecture
 
@@ -20,8 +20,18 @@ Read the [Architecture overview](ARCHITECTURE.md) for a plain-English guide to t
 - `lib/feeds/index.ts`: news and schedule collection.
 - `lib/feeds/odds.ts`: competition-aware odds lookups and fixture matching.
 - `lib/feeds/youtube.ts`: official team and tournament video feeds.
-- `app/api/`: same-origin public feed endpoints.
+- `app/api/`: public same-origin feed endpoints for the existing Worker; reused by the Pages snapshot builder.
 - `public/logos/`: local team and header images.
+
+## GitHub Pages preview (no runtime backend)
+
+Expected preview: <https://jaboc83.github.io/wolves-and-friends/>. In the repository’s **Settings → Pages**, set **Source** to **GitHub Actions**. In **Actions → Wolves & Friends Pages**, use **Run workflow** on `main` for the first publish or a manual refresh. No application secret or ChatGPT hosting subscription is needed for this build. Keep the original custom domain and Site unchanged while testing the preview.
+
+GitHub Actions publishes the site and same-origin JSON snapshots on pushes to `main`, every 30 minutes from 18:13 through 06:43 UTC, and at 12:13 and 15:13 UTC. That's early afternoon through around midnight Central, plus two morning refreshes. Runs are best-effort; public-repository schedules may be disabled after 60 days of inactivity. The dashboard shows when its data was last fetched. **Reload snapshot** only reloads published data; it does not contact sports providers.
+
+The site keeps Today’s Games, upcoming schedules, calendar links, confirmed results, team filters, news, and browser-local preferences. Standings, roster information, brackets, and highlights use scheduled snapshots where their sources are available. Live scores and in-site odds are not published in this build. Use the game-detail or box-score link to check an active game. The Pages build does not add analytics or third-party browser feeds. GitHub, as the hosting provider, still handles ordinary network and security logs.
+
+With Node 24, run `pnpm run build:pages`, then `pnpm run snapshot:pages`. Serve `dist/pages` with a static file server; assets and data work both under the GitHub project path and at the root of a custom domain. A failed core snapshot build leaves the existing Pages deploy in place. Spot-check Today’s Games, one game-detail link, one team’s headlines and standings, and the visible refresh timestamp before moving any DNS.
 
 ## Run locally
 
@@ -124,7 +134,7 @@ or visitor-data collection.
 
 Make changes in this repository so both the owner and the authorized GitHub connection can inspect them. Check the latest `main` branch before changing files to avoid overwriting the other person's work. Keep changes in commits or pull requests with a short description and relevant checks.
 
-Deployment is manual: explicitly request it from ChatGPT. The requested source is checked, privacy rules are preserved, and the app is validated and built before publishing through the existing Sites project. Failed checks leave the live version untouched. GitHub pushes and pull request merges do not trigger publishing. Documentation-only changes do not require an app deployment. Read [DEPLOYMENT.md](DEPLOYMENT.md) for the workflow and recovery details. The GitHub and Sites repositories remain separate and must be synchronized explicitly.
+The existing Sites deployment is manual: explicitly request it from ChatGPT. The requested source is checked, privacy rules are preserved, and the app is validated and built before publishing through the existing Sites project. Failed checks leave the live version untouched. GitHub pushes and pull request merges do not publish to Sites; merges to main do trigger the separate Pages workflow. Documentation-only changes do not require an app deployment. Read [DEPLOYMENT.md](DEPLOYMENT.md) for the workflow and recovery details. The GitHub and Sites repositories remain separate and must be synchronized explicitly.
 
 Imported from Sites source commit `50e3e8436546613f408d60418e28eaf6817eccbb` on October 15, 2026. Generated archives, installed dependencies, credentials, and checkout-local runtime state are excluded.
 

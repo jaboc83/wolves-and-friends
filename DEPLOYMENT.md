@@ -1,4 +1,4 @@
-# Manual deployment
+# Manual Sites deployment
 
 ## How publication is initiated
 

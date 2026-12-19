@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { publicFeed } from "@/lib/browser/pages-mode";
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import {
@@ -82,7 +83,7 @@ export default function LeagueHeadlines({
     setStories([]);
     setFailed(false);
     setLoading(true);
-    void fetch("/api/league-news?league=" + encodeURIComponent(leaguePath), {
+    void publicFeed("/api/league-news?league=" + encodeURIComponent(leaguePath), {
       credentials: "omit",
       referrerPolicy: "no-referrer",
       signal: controller.signal,

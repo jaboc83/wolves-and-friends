@@ -16,7 +16,9 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "validate:pr": "node scripts/build/validate-pr.mjs",
-    "hooks:install": "node scripts/build/install-git-hooks.mjs"
+    "hooks:install": "node scripts/build/install-git-hooks.mjs",
+    "build:pages": "vite build --config vite.pages.config.ts",
+    "snapshot:pages": "node scripts/pages-snapshot.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -1,5 +1,7 @@
 // Browser-only request lifecycle, deduplication, and polling for public same-origin feeds.
 // No preference data or visitor headers are forwarded.
+import { pagesMode, publicFeed } from "./pages-mode";
+
 export function createPublicRequests() {
   let controller = new AbortController();
   let stopped = false;
@@ -26,7 +28,7 @@ export function createPublicRequests() {
         AbortSignal.timeout(25000),
         ...(options.signal ? [options.signal] : []),
       ]);
-      const response = await fetch(url, {
+      const response = await publicFeed(url, {
         ...options,
         signal,
         credentials: "omit",
@@ -51,7 +53,7 @@ export function createPublicRequests() {
 export function pollPublicFeeds(refresh: () => void, live: () => void) {
   refresh();
   const feeds = setInterval(refresh, 300000);
-  const scores = setInterval(live, 60000);
+  const scores = pagesMode ? undefined : setInterval(live, 60000);
   return () => {
     clearInterval(feeds);
     clearInterval(scores);

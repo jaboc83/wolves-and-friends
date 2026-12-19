@@ -1,4 +1,5 @@
 // Expandable extras for a game card: injury report, odds, and local-time details.
+import { pagesMode } from "../../lib/browser/pages-mode";
 import { injuryReportUrl } from "../../lib/games/game-links";
 import type { Game } from "../../lib/feeds";
 import { timeZoneLabel } from "../../lib/browser/local-time";
@@ -107,7 +108,7 @@ export default function GameCardExtras({
           ▷ Find full {event} highlights on YouTube ↗
         </a>
       )}
-      {game.state !== "post" && !game.eventOnly && (
+      {!pagesMode && game.state !== "post" && !game.eventOnly && (
         <div className="game-odds">
           {game.odds ? (
             <>

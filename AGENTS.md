@@ -11,13 +11,13 @@ The owner requires this site to remain free of personal-data and browser-identif
 
 ## Shared source and publication
 
-- Shared private repository: https://github.com/jaboc83/wolves-and-friends
+- Shared public repository: https://github.com/jaboc83/wolves-and-friends
 - Before making changes, inspect the latest GitHub main branch for owner edits. Preserve those edits and avoid replacing the branch with an older Sites snapshot.
 - Keep source changes and relevant validation in GitHub commits or pull requests.
-- The live website is still published with Sites. GitHub pushes alone do not deploy it; keep the two source copies synchronized explicitly when publishing.
+- The existing custom-domain website is published with Sites. GitHub pushes do not deploy there; keep the two source copies synchronized explicitly when publishing to Sites.
 
 ## Deployment
 
-- Automatic deployment triggers are disabled. A deployment requires the owner to explicitly request it in ChatGPT; merging a pull request or pushing to GitHub does not deploy. See DEPLOYMENT.md.
+- The existing Sites deployment remains manual and requires the owner to explicitly request it. See DEPLOYMENT.md. The separate GitHub Pages preview deploys snapshots from main and on a schedule once enabled; do not move the custom domain without the owner’s approval.
 - Verify the pinned GitHub source, privacy constraints, type check, and production build before publishing. Preserve the current live version on failure.
 - .openai/github-deployment.json is a Sites-only deployed-source checkpoint; do not push it back to GitHub or mistake an unpublished candidate for the live checkpoint.

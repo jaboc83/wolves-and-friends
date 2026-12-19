@@ -13,3 +13,17 @@
 @import "./styles/calendar-controls.css";
 @import "./styles/wide-layout.css";
 @import "./styles/roster-rankings.css";
+
+.snapshot-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .65rem;
+}
+.snapshot-game-link {
+  grid-column: 2 / -1;
+  justify-self: start;
+  font-size: .78rem;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
