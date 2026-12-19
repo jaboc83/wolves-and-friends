@@ -14,6 +14,7 @@ import { Switch } from "../components/ui/switch";
 import { useDashboardFeeds } from "../hooks/use-dashboard-feeds";
 import { browserStorage, readStored, stringList } from "../lib/browser/storage";
 import { storedDashboardPage } from "../lib/dashboard/storage";
+import { pagesMode, pagesCommit } from "../lib/browser/pages-mode";
 import { newsDisplayMode } from "../lib/browser/news-page-data";
 import {
   OLDER_BATCH_SIZE,
@@ -80,6 +81,7 @@ export default function Home() {
     youtubeUnavailable,
     liveGames,
     scoreError,
+    snapshotChecked,
     loading,
     newsFailed,
     newsData,
@@ -89,6 +91,7 @@ export default function Home() {
     playerStatsStatus,
     marchData,
     marchUnavailable,
+    refresh,
     refreshRosterStats,
     selectPage,
   } = useDashboardFeeds(active);
@@ -216,6 +219,7 @@ export default function Home() {
     timeZone,
     hiddenTeams,
   });
+  const publishedAt = snapshotChecked || data?.checked || newsData.checked || marchData?.checked;
   const newsMode = newsDisplayMode(loading, displayed.length > 0, newsFailed);
   const allVideos = videoData.filter(
     (post) => post.socialPlatform === "youtube",
@@ -361,8 +365,23 @@ export default function Home() {
               <p className="subtitle">
                 {active === "march-madness"
                   ? "Follow every round. Explore the teams. Catch every result."
-                  : "Latest headlines. Live scores. All in one place."}
+                  : pagesMode
+                    ? "Headlines, game times, and final scores."
+                    : "Latest headlines. Live scores. All in one place."}
               </p>
+              {pagesMode && (
+                <div className="snapshot-status">
+                  <p className="panel-note">
+                    {publishedAt && Number.isFinite(Date.parse(publishedAt)) ? (
+                      <>Last updated <time dateTime={publishedAt}>{localDateTime(publishedAt, {
+                        month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+                      })}</time> {timeZoneLabel(timeZone, publishedAt)}.</>
+                    ) : "Loading the published snapshot."}{" "}
+                    Follow game-detail links for live updates.
+                  </p>
+                  <button className="results-toggle" onClick={() => void refresh()} type="button">Reload snapshot</button>
+                </div>
+              )}
             </div>
             {active !== "march-madness" && (
               <SectionLinks
@@ -518,12 +537,12 @@ export default function Home() {
             </button>
             <a
               className="release-marker"
-              href={releaseCommitUrl}
+              href={pagesMode ? (pagesCommit ? "https://github.com/jaboc83/wolves-and-friends/commit/" + pagesCommit : "https://github.com/jaboc83/wolves-and-friends") : releaseCommitUrl}
               target="_blank"
               rel="noreferrer"
               title="View the deployed GitHub commit"
             >
-              {releaseMarker}
+              {pagesMode ? (pagesCommit.slice(0, 7) || "Source") : releaseMarker}
             </a>
           </footer>
         </div>

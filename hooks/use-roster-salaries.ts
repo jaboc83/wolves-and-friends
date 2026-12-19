@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { publicFeed } from "@/lib/browser/pages-mode";
 import { browserStorage } from "../lib/browser/storage";
 import {
   readRosterSalaryCache,
@@ -43,7 +44,7 @@ export function useRosterSalaries(
 
     const refresh = async () => {
       try {
-        const response = await fetch(
+        const response = await publicFeed(
           `/api/roster-salaries?team=${encodeURIComponent(team)}`,
           {
             cache: "no-store",

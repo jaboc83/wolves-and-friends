@@ -44,6 +44,9 @@ jobs:
       - name: Production build
         run: pnpm run build
 
+      - name: GitHub Pages build
+        run: pnpm run build:pages
+
       - name: Run application tests
         run: pnpm test
 

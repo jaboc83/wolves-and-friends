@@ -1,6 +1,7 @@
 // Expandable card for a single game or event: teams, score, time, badges, and extras.
 "use client";
 import AddToCalendar from "./add-to-calendar";
+import { pagesMode } from "../../lib/browser/pages-mode";
 import GameCardExtras from "./game-card-extras";
 import { tournamentScoresUrl } from "../../lib/games/game-links";
 import { eventDateLabel } from "../../lib/games/event-time";
@@ -113,7 +114,8 @@ export default function GameCard({
     : revealPast !== revealed;
   const t = teamProfile(g.team);
   if (!t) return null;
-  const hidden = g.state !== "pre" && !scoreVisible;
+  const canRevealScore = pagesMode ? g.state === "post" : g.state !== "pre";
+  const hidden = canRevealScore && !scoreVisible;
   const logo =
     (g.eventOnly && g.team === "disc" && !opponentLogoFailed
       ? dgptEventLogoPath(g.url)
@@ -135,7 +137,8 @@ export default function GameCard({
   const result = outcome(g);
   const completedStatus = g.status.replace(/^Final\/?/i, "") || null;
   const terms = sportTerms(g.team);
-  const showLiveIndicator = today && g.state === "in";
+  const showLiveIndicator = !pagesMode && today && g.state === "in";
+  const detailsUrl = g.eventOnly ? tournamentScoresUrl(g) : g.state === "post" ? g.boxUrl || g.url : g.url;
   const resultCap =
     g.state === "post" && scoreVisible && result ? (
       <span
@@ -203,11 +206,11 @@ export default function GameCard({
           </div>
         </div>
         <div className="game-meta">
-          <span className={g.state === "in" ? "live" : ""}>
+          <span className={!pagesMode && g.state === "in" ? "live" : ""}>
             {g.state === "post" ? (
               <time dateTime={g.date}>{eventDateLabel(g, timeZone)}</time>
             ) : g.state === "in" ? (
-              g.eventOnly ? (
+              pagesMode ? "Result pending" : g.eventOnly ? (
                 "IN PROGRESS"
               ) : (
                 "LIVE"
@@ -290,13 +293,13 @@ export default function GameCard({
               )}
               <small>{p.homeAway === "home" ? "HOME" : "AWAY"}</small>
             </span>
-            {g.state !== "pre" && (
+            {canRevealScore && (
               <b>{hidden ? "••" : p.score || "Unavailable"}</b>
             )}
           </div>
         ))
       )}
-      {g.state !== "pre" && !expandReveals && (
+      {canRevealScore && !expandReveals && (
         <button className="score-reveal" onClick={onReveal}>
           {hidden ? "Reveal score & result" : "Hide score & result"}
         </button>
@@ -317,6 +320,8 @@ export default function GameCard({
             })}{" "}
             {zoneLabel}
           </time>
+        ) : pagesMode && g.state === "in" ? (
+          "Result pending"
         ) : hidden ? (
           g.state === "post" ? (
             "Result hidden"
@@ -342,7 +347,7 @@ export default function GameCard({
               target="_blank"
               rel="noreferrer"
             >
-              {g.eventOnly && g.state !== "pre"
+              {pagesMode ? (g.state === "post" && !g.eventOnly ? `${terms.stats} ↗` : "Game details ↗") : g.eventOnly && g.state !== "pre"
                 ? "Tournament scores & results ↗"
                 : g.state === "pre"
                   ? "Details ↗"
@@ -590,6 +595,12 @@ export default function GameCard({
                   </small>
                 )}
             </span>
+            {pagesMode && today && g.state !== "post" && detailsUrl && (
+              <a className="snapshot-game-link" href={detailsUrl} target="_blank" rel="noreferrer"
+                aria-label={`Game details: ${g.name}`} onClick={(event) => event.stopPropagation()}>
+                Game details ↗
+              </a>
+            )}
           </span>
           <span className="expand-chevron" aria-hidden="true">
             <ChevronDown size={16} strokeWidth={2.5} />
