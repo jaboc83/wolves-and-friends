@@ -75,9 +75,8 @@ export default function Home() {
   const {
     data,
     teamInfo,
-    socialData: rawSocialData,
+    videoData: rawVideoData,
     marchVideos,
-    socialUnavailable,
     youtubeUnavailable,
     liveGames,
     scoreError,
@@ -90,9 +89,6 @@ export default function Home() {
     playerStatsStatus,
     marchData,
     marchUnavailable,
-    socialRefreshing,
-    socialRefreshError,
-    refreshSocial,
     refreshRosterStats,
     selectPage,
   } = useDashboardFeeds(active);
@@ -191,7 +187,7 @@ export default function Home() {
   const activeTeamProfile = teamProfile(active);
   const activeScoreboardUrl = activeTeamProfile?.scoreboardUrl;
   const terms = sportTerms(active);
-  const socialData = withVisibleTeams(rawSocialData, hiddenTeams);
+  const videoData = withVisibleTeams(rawVideoData, hiddenTeams);
   const { compactNews, displayed, olderCount, olderRemaining, newest } =
     selectStories({
       newsData,
@@ -221,12 +217,7 @@ export default function Home() {
     hiddenTeams,
   });
   const newsMode = newsDisplayMode(loading, displayed.length > 0, newsFailed);
-  const socialPosts = unreadSocial(
-    socialData.filter((post) => post.socialPlatform !== "youtube"),
-    deferredActive,
-    readIds,
-  );
-  const allVideos = socialData.filter(
+  const allVideos = videoData.filter(
     (post) => post.socialPlatform === "youtube",
   );
   const youtubeHeadlines = unreadSocial(
@@ -370,7 +361,7 @@ export default function Home() {
               <p className="subtitle">
                 {active === "march-madness"
                   ? "Follow every round. Explore the teams. Catch every result."
-                  : "Latest headlines. Live scores. Social posts. All in one place."}
+                  : "Latest headlines. Live scores. All in one place."}
               </p>
             </div>
             {active !== "march-madness" && (
@@ -463,11 +454,6 @@ export default function Home() {
                   state={{
                     active,
                     timeZone,
-                    teamName: team?.name,
-                    socialPosts,
-                    socialUnavailable,
-                    socialRefreshing,
-                    socialRefreshError,
                     youtubeHeadlines,
                     youtubeUnavailable,
                     displayed,
@@ -491,7 +477,6 @@ export default function Home() {
                     setSearch,
                     setShowRead,
                     toggleOlder,
-                    refreshSocial,
                   }}
                   teamDetails={teamDetails}
                   zoneLabel={zoneLabel}

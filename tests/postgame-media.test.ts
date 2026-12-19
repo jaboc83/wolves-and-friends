@@ -231,16 +231,16 @@ test("undated pre-match press conferences attach to the next game", () => {
   const v = {
     id: "x",
     url: "https://www.youtube.com/watch?v=1",
-    title: "Pre-match Press Conference: Tottenham Hotspur (A)",
+    title: "Pre-match Press Conference: LA Galaxy (A)",
     date: "2026-11-05T12:00:00Z",
-    teams: ["palace"],
-    source: "YouTube · Crystal Palace",
+    teams: ["loons"],
+    source: "YouTube · Minnesota United",
     kind: "social",
     socialPlatform: "youtube",
   } as never;
-  const g = { id: "g", team: "palace", state: "pre", date: "2026-11-06T20:00:00Z", competitors: [] } as never;
+  const g = { id: "g", team: "loons", state: "pre", date: "2026-11-06T20:00:00Z", competitors: [] } as never;
   assert.deepEqual(postgameMedia(g, [v]).map((l) => [l.group, l.label]), [
-    ["pregame", "Pre-match Press Conference: Tottenham Hotspur (A)"],
+    ["pregame", "Pre-match Press Conference: LA Galaxy (A)"],
   ]);
 });
 
@@ -248,14 +248,14 @@ test("opponent-only press conference titles count as pregame media", () => {
   const v = {
     id: "y",
     url: "https://www.youtube.com/watch?v=2",
-    title: "“We’ll get it right” 💪 | TSG Hoffenheim Press Conference",
+    title: "“We’ll get it right” 💪 | Seattle Sounders Press Conference",
     date: "2026-11-05T12:00:00Z",
-    teams: ["palace"],
-    source: "YouTube · Crystal Palace",
+    teams: ["loons"],
+    source: "YouTube · Minnesota United",
     kind: "social",
     socialPlatform: "youtube",
   } as never;
-  const g = { id: "g", team: "palace", state: "pre", date: "2026-11-06T20:00:00Z", competitors: [] } as never;
+  const g = { id: "g", team: "loons", state: "pre", date: "2026-11-06T20:00:00Z", competitors: [] } as never;
   assert.equal(postgameMedia(g, [v])[0]?.group, "pregame");
 });
 

@@ -11,7 +11,6 @@ export const wildProviders = {
     },
   ],
   youtube: { name: "Minnesota Wild", channel: "UCQRr7SxnnndFYuuRUtOIEnA" },
-  socialTags: ["#MNWild"],
   espnTeamId: "30",
   powerRankingSource: "cbs-nhl",
   urls: {

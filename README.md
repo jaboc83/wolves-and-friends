@@ -1,6 +1,6 @@
 # Wolves & Friends
 
-A public sports hub for Wolves, Wild, Vikings, Twins, Loons, Crystal Palace, Disc Golf, Lynx, and Frost.
+A public sports hub for Wolves, Wild, Vikings, Twins, Loons, Disc Golf, Lynx, and Frost.
 
 Live website: https://wolvesandfriends.moening.org/
 
@@ -19,7 +19,7 @@ Read the [Architecture overview](ARCHITECTURE.md) for a plain-English guide to t
 - `components/teams/team-insights.tsx`: standings and rosters.
 - `lib/feeds/index.ts`: news and schedule collection.
 - `lib/feeds/odds.ts`: competition-aware odds lookups and fixture matching.
-- `lib/social/bluesky.ts`: social feeds and server-fetched inline avatars.
+- `lib/feeds/youtube.ts`: official team and tournament video feeds.
 - `app/api/`: same-origin public feed endpoints.
 - `public/logos/`: local team and header images.
 

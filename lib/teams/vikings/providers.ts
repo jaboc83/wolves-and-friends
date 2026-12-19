@@ -20,7 +20,6 @@ export const vikingsProviders = {
     channel: "UCcsw_KrB_wg5lQ5nXWR_LFA",
     gamePlaylists: true,
   },
-  socialTags: ["#Skol"],
   espnTeamId: "16",
   powerRankingSource: "cbs-nfl",
 } as const satisfies TeamProviders;

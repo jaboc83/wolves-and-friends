@@ -11,7 +11,6 @@ import {
 export {
   parseNbaTeamNews,
   parseFeed,
-  parsePalaceRadar,
   parseGames,
   mergeLiveScoreboard,
 } from "./feed-parsers";

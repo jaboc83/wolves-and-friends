@@ -1,12 +1,11 @@
 // Normalizes provider news, schedule, and scoreboard responses into shared feed data.
-import { isTeamId, TEAM_IDS, teams } from "../teams/teams";
+import { isTeamId, teams } from "../teams/teams";
 import type { TeamId } from "../teams/teams";
 import {
   extraCompetitionName,
   playsMultipleCompetitions,
   teamPlaysCompetition,
 } from "../teams/competitions";
-import { palaceProviders } from "../teams/palace/providers";
 import { espnTeamUrl } from "../teams/espn-team-url";
 import type { Story, Game } from "./feed-types";
 import { categoryTeamIds } from "./feed-categories";
@@ -204,35 +203,6 @@ export function parseFeed(
         s.title &&
         s.teams.length &&
         Number.isFinite(Date.parse(s.date)),
-    );
-}
-export function parsePalaceRadar(html: string, checked: string): Story[] {
-  const base = new URL(palaceProviders.urls.palaceRadar).origin;
-  const year = new Date(checked).getUTCFullYear();
-  const blocks = html.match(/<article\b[\s\S]*?<\/article>/gi) || [];
-  return blocks
-    .map((block) => {
-      const path = block.match(/href=["'](\/story\/[^"'#?]+)["']/i)?.[1];
-      const title = tag(block, "h3");
-      const rawDate = tag(block, "time");
-      const parsedDate = rawDate ? new Date(`${rawDate} ${year}`) : null;
-      const date =
-        parsedDate && Number.isFinite(parsedDate.getTime())
-          ? parsedDate.toISOString()
-          : checked;
-      return {
-        id: path ? base + path : "",
-        title,
-        url: path ? base + path : "",
-        date,
-        source: "Palace Radar",
-        teams: [TEAM_IDS.PALACE],
-        kind: "story",
-      };
-    })
-    .filter(
-      (story) =>
-        story.url && story.title && Number.isFinite(Date.parse(story.date)),
     );
 }
 export function parseGames(data: unknown, team: TeamId, sport: string): Game[] {

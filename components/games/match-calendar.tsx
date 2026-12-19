@@ -21,7 +21,6 @@ import {
 // Calendar-specific fills; teams not listed fall back to their brand color.
 const calendarColors: Record<string, string> = {
   wolves: "#236192",
-  palace: "#c8202f",
   wild: "#2a7a4b",
   lynx: "#6cc6ee",
   vikings: "#4f2683",

@@ -7,7 +7,6 @@ const allowedLeagues = new Set([
   "football/nfl",
   "baseball/mlb",
   "soccer/usa.1",
-  "soccer/eng.1",
 ]);
 const maxBytes = 1_000_000;
 const cache = new Map<string, { bytes: Uint8Array; mime: string }>();

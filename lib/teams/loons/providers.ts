@@ -14,7 +14,6 @@ export const loonsProviders = {
     },
   ],
   youtube: { name: "Minnesota United FC", channel: "UCnFoCifXR_Qp5iXhK73-kjQ" },
-  socialTags: ["#MNUFC"],
   espnTeamId: "17362",
   powerRankingSource: "simmons-mls",
   urls: {

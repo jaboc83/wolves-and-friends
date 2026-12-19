@@ -93,9 +93,4 @@ export const wolvesServer: TeamServerHooks = {
       );
     }
   },
-  fallbacks: {
-    "Bluesky · Wolves starter pack": {
-      stories: (s) => s.kind === "social" && s.teams.includes("wolves"),
-    },
-  },
 };

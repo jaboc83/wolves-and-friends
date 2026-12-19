@@ -15,7 +15,6 @@ export const discProviders = {
     channel: "UCw0WzNn6m2Na6ZW7rKqWI3g",
   },
   extraYoutube: [{ name: "JomezPro", page: "https://www.youtube.com/@JomezPro" }],
-  socialTags: ["#DGPT", "#PDGA"],
   season: {
     name: "2026–27 DGPT schedules",
     start: "2026-02-27",

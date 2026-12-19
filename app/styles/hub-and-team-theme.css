@@ -46,9 +46,6 @@
   color: var(--team-primary);
   border-bottom-color: var(--team-accent);
 }
-.hub:not([data-team="all"]) .message-feed {
-  border-top: 3px solid var(--team-accent);
-}
 
 .team-today {
   display: inline-block;

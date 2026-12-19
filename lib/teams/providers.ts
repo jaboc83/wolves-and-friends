@@ -5,7 +5,6 @@ import { wildProviders } from "./wild/providers";
 import { vikingsProviders } from "./vikings/providers";
 import { twinsProviders } from "./twins/providers";
 import { loonsProviders } from "./loons/providers";
-import { palaceProviders } from "./palace/providers";
 import { discProviders } from "./disc/providers";
 import { lynxProviders } from "./lynx/providers";
 import { frostProviders } from "./frost/providers";
@@ -16,7 +15,6 @@ export const teamProviders: readonly TeamProviders[] = [
   vikingsProviders,
   twinsProviders,
   loonsProviders,
-  palaceProviders,
   discProviders,
   lynxProviders,
   frostProviders,

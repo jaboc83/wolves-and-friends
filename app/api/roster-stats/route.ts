@@ -26,7 +26,6 @@ function seasonIsInProgress(league: string, now = new Date()) {
   if (league === "football/nfl") return month >= 9 || month <= 2;
   if (league === "baseball/mlb") return month >= 3 && month <= 10;
   if (league === "soccer/usa.1") return month >= 2 && month <= 11;
-  if (league === "soccer/eng.1") return month >= 8 || month <= 5;
   return true;
 }
 let manifest: Entry[] = [],

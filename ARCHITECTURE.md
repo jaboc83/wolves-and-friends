@@ -1,6 +1,6 @@
 # Architecture overview
 
-Wolves & Friends is a sports dashboard that brings public news, schedules, scores, odds, social posts, standings, and rosters into one page. It consists of a browser interface and a small server-side feed aggregator. There is no application database or user-account system.
+Wolves & Friends is a sports dashboard that brings public news, schedules, scores, odds, official videos, standings, and rosters into one page. It consists of a browser interface and a small server-side feed aggregator. There is no application database or user-account system.
 
 This guide describes the implementation as of October 28, 2026. Start with the big picture, then use the file links to explore a feature.
 
@@ -16,7 +16,7 @@ flowchart TD
     Page --> Links["Publisher pages opened by the reader"]
 ```
 
-The browser asks **our own server** for public feeds. Team tabs request `/api/news?team=<team>` to receive news for that public team; All Teams uses `/api/news` to receive all tracked teams. The selected team ID is sent only to filter the first-party news request; read/saved state and browser identifiers are not sent. The server contacts ESPN, publishers, club websites, and Bluesky without forwarding visitor headers or filter values.
+The browser asks **our own server** for public feeds. Team tabs request `/api/news?team=<team>` to receive news for that public team; All Teams uses `/api/news` to receive all tracked teams. The selected team ID is sent only to filter the first-party news request; read/saved state and browser identifiers are not sent. The server contacts ESPN, publishers, club websites, and YouTube without forwarding visitor headers or filter values.
 
 Headlines link to publishers rather than reproducing full articles. Deliberately opening a link takes the reader to that external site.
 
@@ -46,7 +46,7 @@ Each team has a folder, `lib/teams/<id>/`, so its external URLs, IDs, and specia
 | File           | Runs in            | Contains                                                                                                                                   |
 | -------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `profile.ts`   | Browser and server | Name, colors, theme, logos, ESPN slug/ID, matching pattern, links readers open, sport vocabulary, standings rules, badges, and panel links |
-| `providers.ts` | Server only        | Feed and author URLs, YouTube channel, social tags, ESPN team ID, extra competitions, fixed seasons, power-ranking source, scrape URLs     |
+| `providers.ts` | Server only        | Feed and author URLs, YouTube channel, ESPN team ID, extra competitions, fixed seasons, power-ranking source, scrape URLs     |
 | `server.ts`    | Server only        | Optional team-specific behavior: extra provider tasks, ESPN schedule extensions, fallbacks, and non-ESPN standings/roster loaders          |
 
 [lib/teams/teams.ts](lib/teams/teams.ts) lists the profiles in tab order; [lib/teams/providers.ts](lib/teams/providers.ts) and [lib/teams/server.ts](lib/teams/server.ts) collect the server-only files. Never import `providers.ts` or `server.ts` from browser code: fetch URLs must stay on the server. `providers.ts` files hold plain data only, because `scripts/check-news-feeds.mjs` loads them outside the app build. League-wide data, such as opponent names and logo IDs, stays in the feed and team-info modules.
@@ -66,7 +66,7 @@ Each team has a folder, `lib/teams/<id>/`, so its external URLs, IDs, and specia
 | `/api/schedules`        | Schedules and source health                 | On load, Refresh, and every 5 minutes                 | 6 hours; 10 minutes while a game past its start window is not final   | 21600                          |
 | `/api/odds`             | Odds enrichment for eligible games          | After schedules load and on Refresh                   | 10 minutes                                                            | 600                            |
 | `/api/scores`           | Today's ESPN scoreboard data                | On load, Refresh, and every minute                    | 30 seconds                                                            | 30                             |
-| `/api/social`           | Public Bluesky posts and inline avatars     | On load, Refresh, and every minute                    | 1 minute; Refresh can request a forced update                         | 60                             |
+| `/api/videos`           | Official YouTube videos and highlights     | On load, Refresh, and every minute                    | 1 minute; Refresh can request a forced update                         | 60                             |
 | `/api/march-madness`    | Tournament bracket and games                | On load and every minute                              | 1 minute, falling back to the bundled snapshot                        | 60                             |
 | `/api/team-info`        | Standings, power rankings, and season metadata | On load and with the main refresh                  | 60 minutes (standings and power rankings); rosters held 12 hours      | 3600                           |
 | `/api/roster-stats`     | Player statistics in fixed batches          | When roster statistics are requested                  | 10 minutes for available stats; 2 minutes for misses                  | Batch 300 / manifest 60        |
@@ -76,9 +76,9 @@ Rosters are the slowest-changing data and are cached inside `lib/team-info` for 
 
 The `s-maxage` values are the shared-cache lifetimes sent with successful responses (`Cache-Control: public, max-age=0, s-maxage=<seconds>`). Error responses stay `no-store`. Whether a shared cache in front of the Worker honors these headers is not verified. `max-age=0` keeps browsers revalidating, so the in-process TTLs above still control freshness.
 
-The API also has support routes for validated team/social images. `/api/hub` remains an aggregate feed route; the dashboard currently requests news, schedules, and odds separately.
+The API also has support routes for validated team images. `/api/hub` remains an aggregate feed route; the dashboard currently requests news, schedules, and odds separately.
 
-These feed and team-info caches are **request-driven, in-memory caches**. They can disappear when a Worker instance is restarted, and different instances need not share them. There is no background scheduler continuously refreshing the site while nobody is viewing it. The server cache lifetime also does not guarantee a provider has published newer information. Scores, social, and tournament data stay short-lived because they change quickly during events; headlines and power rankings are medium-term; schedules and rosters are long-term because they rarely change during a season. Source sites are therefore hit at most once per TTL per Worker, regardless of how many devices are viewing the site.
+These feed and team-info caches are **request-driven, in-memory caches**. They can disappear when a Worker instance is restarted, and different instances need not share them. There is no background scheduler continuously refreshing the site while nobody is viewing it. The server cache lifetime also does not guarantee a provider has published newer information. Scores, videos, and tournament data stay short-lived because they change quickly during events; headlines and power rankings are medium-term; schedules and rosters are long-term because they rarely change during a season. Source sites are therefore hit at most once per TTL per Worker, regardless of how many devices are viewing the site.
 
 Each team-info refresh shares a four-request queue across standings, rosters, power rankings, and postseason feeds. Slots remain occupied until response bodies are consumed, and network timeouts start only after a queued request begins. This avoids overwhelming the local Workers runtime with all teams' provider requests at once.
 
@@ -106,13 +106,13 @@ Game-card team links use ESPN's canonical `/team/_/name/<abbreviation>/<name>` U
 | [feeds/index.ts](lib/feeds/index.ts)                                                                                                 | Coordinates news and schedule requests, parses RSS/ESPN data, removes duplicates, retains selected cached data on source failures, and adds odds. Wolves schedules explicitly include season phases so the calendar is not limited to preseason. |
 | [feed-parsers.ts](lib/feeds/feed-parsers.ts), [feed-types.ts](lib/feeds/feed-types.ts)                                               | Shared normalized contracts and pure parsers for provider responses.                                                                                                                                                                             |
 | [provider-tasks.ts](lib/feeds/provider-tasks.ts), [scoreboard.ts](lib/feeds/scoreboard.ts)                                           | Bounded provider execution and independently cached scoreboards.                                                                                                                                                                                 |
-| [official-schedules.ts](lib/feeds/official-schedules.ts)                                                                             | Reads Palace's official fixtures and MNUFC's calendar, then merges compatible fixtures with ESPN schedules.                                                                                                                                      |
+| [official-schedules.ts](lib/feeds/official-schedules.ts)                                                                             | Reads MNUFC's official calendar, then merges compatible fixtures with ESPN schedules.                                                                                                                                      |
 | [club-news.ts](lib/feeds/club-news.ts)                                                                                               | Extracts official Minnesota Frost news.                                                                                                                                                                                                          |
 | [bylines.ts](lib/feeds/bylines.ts)                                                                                                   | Checks publisher author-page links and article author metadata live; successful checks are cached in Worker memory for one hour. A name-search result alone is not considered a verified byline.                                                 |
 | [author-stories.ts](lib/feeds/author-stories.ts)                                                                                     | Converts author-feed items into ordinary team headlines.                                                                                                                                                                                         |
-| [odds.ts](lib/feeds/odds.ts)                                                                                                         | Selects the competition feed and matches fixtures, including official Palace fixtures with different IDs. Produces plain-English favorites and expandable market details.                                                                        |
+| [odds.ts](lib/feeds/odds.ts)                                                                                                         | Selects the competition feed and matches fixtures, including official club fixtures with different IDs. Produces plain-English favorites and expandable market details.                                                                        |
 | [youtube.ts](lib/feeds/youtube.ts), [dgpt.ts](lib/feeds/dgpt.ts)                                                                     | Parses public YouTube and DGPT schedule feeds.                                                                                                                                                                                                   |
-| [social/bluesky.ts](lib/social/bluesky.ts), [social/social-tags.ts](lib/social/social-tags.ts)                                       | Read the Wolves starter-pack list and other teams' tag searches. Fetch avatars on the server, prefer small thumbnails, validate image bytes, and inline them in the response.                                                                    |
+| [feeds/youtube.ts](lib/feeds/youtube.ts)                                       | Fetch official team and tournament videos on the server.                                                                    |
 | [connectors/](lib/connectors/)                                                                                                       | Defines request-scoped connector contracts, errors, host context, and the connector facade.                                                                                                                                                      |
 | [team-info/index.ts](lib/team-info/index.ts)                                                                                         | Parses ESPN tables/rosters and DGPT standings from StatMando. Sorts ranks and adds supported qualification lines; NHL tables separate division places from wild cards.                                                                           |
 | [team-info/player-stats.ts](lib/team-info/player-stats.ts), [team-info/roster-stats-loader.ts](lib/team-info/roster-stats-loader.ts) | Parses public player statistics and loads them in bounded roster batches.                                                                                                                                                                        |
@@ -126,7 +126,7 @@ Odds lookups are currently limited to eligible games within the next seven days 
 [app/page.tsx](app/page.tsx) holds page selection, search text, read/saved state, and result-visibility controls. [use-dashboard-feeds](hooks/use-dashboard-feeds.ts) owns feed responses and refresh behavior. The page's main sections are:
 
 - **Today's Games:** placed in the right rail on desktop and first in the mobile single-column content flow when games exist.
-- **Latest Social Media:** separate from the headlines, showing two unread posts for All Teams and up to five for a selected team, within what the feed returned.
+- **Latest videos:** official team and tournament video links, with game-related media attached to game cards.
 - **Latest videos:** a horizontal carousel with arrow controls and native swipe scrolling. Its scrollbar is hidden without disabling scrolling.
 - **Headlines:** All Teams defaults to today's articles in the selected time zone, capped at two per team. Individual teams show the five latest stories from the last 24 hours. View more reveals the remaining loaded articles 10 at a time. Search matches headlines, authors, and publications across all loaded stories within the current team selection, including read stories and those behind View more; clearing the search restores the normal read and pagination filters. Hidden teams remain excluded. Search does not query an unlimited archive.
 - **Team insights and calendar:** expandable standings, rosters with player-profile links, and a month calendar containing the available past and upcoming fixtures.
@@ -151,7 +151,7 @@ The Wolves and Lynx standings use a single theme-colored dot badge for clinched 
 | -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | React state          | Current filters, expanded cards, visibility settings, and loaded responses | Current page session                                         |
 | Browser localStorage | `wf-team`, `wf-read`, `wf-hidden-teams`, `wf-saved`, and `wf-archive`                         | Device-only preferences and saved article snapshots          |
-| Browser localStorage | `wf-cache` and `wf-social-cache`                                           | Device-only caches of public feed content and inline avatars |
+| Browser localStorage | `wf-cache` and `wf-video-cache`                                           | Device-only caches of public feed content and video links |
 | Server module memory | Public feed responses, verification results, and avatar caches             | Temporary, shared public-data work within a Worker instance  |
 | Bundled JSON         | [march-madness-initial.json](data/snapshots/march-madness-initial.json)    | Public-data fallback for the tournament bracket              |
 
@@ -166,7 +166,7 @@ The repository contains starter authentication, connector, and UI scaffolding. I
 - No analytics, advertising trackers, accounts, fingerprinting, or application logging of user/browser identifiers.
 - The current app keeps read/saved preferences and team choices on the device. Team news requests include only the selected public team ID as a filter; read/saved state and browser identifiers are not sent. Other first-party requests may include non-identifying sports filters when useful, but must not persist or log them remotely or include personal information or person/device identifiers. Requests are same-origin, omit credentials, and use no referrer.
 - Public third-party feeds and avatar images are fetched server-side without forwarding visitor headers or sports preferences/filter values.
-- Logos are local and avatars are inline image data. There are no third-party social embeds or background browser connections to those providers.
+- Logos are local. There are no third-party embeds or background browser connections to video providers.
 - External links suppress referrers. A deliberate visit to another website is then subject to that website's behavior.
 
 [build/sites-worker.ts](build/sites-worker.ts) adds a no-referrer policy and a Content Security Policy restricting browser connections to the site's own origin, images to local/inline sources, and disallowing frames and form submissions. Ordinary hosting network processing is outside application control; these rules are not a promise of zero host metadata.
@@ -202,7 +202,7 @@ See [README.md](README.md) for local setup commands. A clean clone defaults to t
 | Competition badges                              | `lib/games/game-badges.ts`, `components/games/game-badges.tsx`                                  |
 | Missing odds                                    | `lib/feeds/odds.ts`; check competition, provider availability, and fixture matching             |
 | Calendar behavior                               | `components/games/match-calendar.tsx`; check schedule coverage upstream too                     |
-| Missing social posts or avatars                 | `app/api/social/route.ts`, `lib/social/bluesky.ts`, browser cache handling in `app/page.tsx`    |
+| Missing official videos                 | `app/api/videos/route.ts`, `lib/feeds/youtube.ts`, browser cache handling in `hooks/use-dashboard-feeds.ts`    |
 | Standings, qualification lines, or player links | `lib/team-info/`, `components/teams/team-insights.tsx`                                          |
 
 External feeds and HTML layouts can change or become unavailable. Inspect the provider response and source-health information before treating missing content as a layout problem. Preserve accurate unavailable states instead of inventing scores, schedules, authors, rosters, or odds.
