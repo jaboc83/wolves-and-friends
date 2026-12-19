@@ -2,9 +2,21 @@
 
 Wolves & Friends is a sports dashboard that brings public news, schedules, scores, odds, official videos, standings, and rosters into one page. It consists of a browser interface and a small server-side feed aggregator. There is no application database or user-account system.
 
-This guide describes the implementation as of October 28, 2026. Start with the big picture, then use the file links to explore a feature.
+This guide includes the GitHub Pages hosting model introduced December 19, 2026. The original runtime/Worker details below describe the October 28, 2026 architecture retained for local development and the legacy host; they are not a description of live API behavior on Pages. Start with the big picture, then use the file links to explore a feature.
 
-## 1. The big picture
+## Primary hosting: GitHub Pages
+
+```mermaid
+flowchart TD
+    Sources["Public sports and news sources"] --> Actions["GitHub Actions: build and generate snapshots"]
+    Actions --> Static["GitHub Pages: static assets and JSON"]
+    Static --> Page["React dashboard in the browser"]
+    Local["Device-only localStorage"] <--> Page
+```
+
+The Pages build reuses feed adapters and selected API route logic at build time (`scripts/pages-snapshot.mjs`), publishes generated data and the static Vite app (`vite.pages.config.ts`, `static-site/`), and serves same-origin snapshots. The browser has no live backend or direct provider calls; filters and preferences stay on the device. Sports data is refreshed by scheduled builds, and Reload snapshot reads published data rather than querying providers. Live scores and in-site odds are not available on Pages. See [DEPLOYMENT.md](DEPLOYMENT.md) for triggers and freshness details.
+
+## 1. The big picture (legacy Worker runtime)
 
 ```mermaid
 flowchart TD
@@ -35,9 +47,9 @@ Headlines link to publishers rather than reproducing full articles. Deliberately
 | Feed adapters      | Convert each provider's JSON, RSS, HTML, or calendar into shared objects                  | [lib/feeds/](lib/feeds/) and its provider modules                                        |
 | Reusable sections  | Game cards, calendar, standings/rosters, and logo groups                                  | [components](components)                                                                 |
 | Images             | Local header and team logos                                                               | [public/logos](public/logos)                                                             |
-| Hosting            | Build and serve the application through Sites                                             | [vite.config.ts](vite.config.ts), [build/sites-worker.ts](build/sites-worker.ts)         |
+| Hosting            | Build for Pages; legacy Worker build remains for local/runtime use                        | [vite.pages.config.ts](vite.pages.config.ts), [vite.config.ts](vite.config.ts), [build/sites-worker.ts](build/sites-worker.ts) |
 
-The app uses **React and TypeScript**, with **Vinext/Vite** providing the Next-style page and API route structure. The production request handler runs as a **Cloudflare Worker** through Sites. Page composition lives in `app/page.tsx`; feed request lifecycle and related state live in `hooks/use-dashboard-feeds.ts`, while separate components handle reusable sections.
+The app uses **React and TypeScript**, with **Vinext/Vite** providing the Next-style page and API route structure. The legacy runtime request handler runs as a **Cloudflare Worker** through Sites; GitHub Pages instead builds a static Vite application using `vite.pages.config.ts`. Page composition lives in `app/page.tsx`; feed request lifecycle and related state live in `hooks/use-dashboard-feeds.ts`, while separate components handle reusable sections.
 
 ### Team folders
 
@@ -51,7 +63,7 @@ Each team has a folder, `lib/teams/<id>/`, so its external URLs, IDs, and specia
 
 [lib/teams/teams.ts](lib/teams/teams.ts) lists the profiles in tab order; [lib/teams/providers.ts](lib/teams/providers.ts) and [lib/teams/server.ts](lib/teams/server.ts) collect the server-only files. Never import `providers.ts` or `server.ts` from browser code: fetch URLs must stay on the server. `providers.ts` files hold plain data only, because `scripts/check-news-feeds.mjs` loads them outside the app build. League-wide data, such as opponent names and logo IDs, stays in the feed and team-info modules.
 
-## 3. What happens when someone opens the page
+## 3. What happens when someone opens the legacy Worker page
 
 1. The page renders its layout immediately; feed sections fill in as data arrives.
 2. On the device, it restores cached public content and local preferences. A first visit selects Wolves; later visits restore the last valid team.
@@ -175,15 +187,16 @@ The repository contains starter authentication, connector, and UI scaffolding. I
 
 ```mermaid
 flowchart TD
-    Editor["VS Code: edit and review"] --> GitHub["GitHub: shared source and commits"]
-    GitHub --> Checkout["Sites checkout: synchronize and validate"]
-    Checkout --> Build["Build and save a Sites version"]
-    Build --> Live["Publish the public website"]
+    Editor["VS Code or Codex: edit and review"] --> PR["GitHub pull request: Validate workflow"]
+    PR --> Main["Merge into main"]
+    Schedule["Scheduled or manual refresh"] --> Build["Pages workflow: validate, build and generate snapshots"]
+    Main --> Build
+    Build --> Live["Publish to GitHub Pages"]
 ```
 
-The private [GitHub repository](https://github.com/jaboc83/wolves-and-friends) and the Sites source repository are separate repositories. Automatic deployment triggers are disabled; publication requires an explicit owner request in ChatGPT. Merging a pull request or pushing to GitHub does not deploy. See [Manual deployment](DEPLOYMENT.md).
+The public [GitHub repository](https://github.com/jaboc83/wolves-and-friends) is the shared source and GitHub Pages is the primary deployment target. Every push to `main` (including documentation-only commits) triggers publication, as do scheduled and manual runs. Check the Validate workflow before merging and the Pages workflow and deployed URL afterward.
 
-For a requested deployment, inspect the requested GitHub branch, preserve owner edits, bring its changes into the existing Sites checkout, run appropriate checks/builds, save the matching Sites version, and publish it. Do not blindly force-push one repository's history over the other. A documentation-only GitHub change does not require republishing the website.
+The owner is migrating the custom domain to Pages and awaiting GitHub DNS verification. The separate legacy Sites repository is not updated automatically; synchronize and publish there only if explicitly requested by the owner. See [DEPLOYMENT.md](DEPLOYMENT.md) for normal deployment and recovery.
 
 See [README.md](README.md) for local setup commands. A clean clone defaults to the portable execution profile; checkout-local runtime configuration is intentionally excluded from GitHub.
 

@@ -2,9 +2,10 @@
 
 A public sports hub for Wolves, Wild, Vikings, Twins, Loons, Disc Golf, Lynx, and Frost.
 
-Live website: https://wolvesandfriends.moening.org/
+- GitHub Pages: https://jaboc83.github.io/wolves-and-friends/
+- Custom domain: https://wolvesandfriends.moening.org/ (migration to GitHub Pages in progress; awaiting GitHub DNS verification)
 
-This public repository is the shared source code. The existing custom domain is hosted through Sites and is deployed manually on request; a merge does not publish to that host. The separate GitHub Pages build publishes scheduled snapshots once Pages is enabled.
+This public repository is the shared source code. GitHub Pages is the primary deployment target. Every push or pull request merge to `main` automatically builds and publishes the static site and its sports data snapshots. The prior ChatGPT Sites deployment is a separate legacy host and is not updated by GitHub Actions.
 
 ## Understand the architecture
 
@@ -23,15 +24,15 @@ Read the [Architecture overview](ARCHITECTURE.md) for a plain-English guide to t
 - `app/api/`: public same-origin feed endpoints for the existing Worker; reused by the Pages snapshot builder.
 - `public/logos/`: local team and header images.
 
-## GitHub Pages preview (no runtime backend)
+## GitHub Pages deployment (no runtime backend)
 
-Expected preview: <https://jaboc83.github.io/wolves-and-friends/>. In the repository’s **Settings → Pages**, set **Source** to **GitHub Actions**. In **Actions → Wolves & Friends Pages**, use **Run workflow** on `main` for the first publish or a manual refresh. No application secret or ChatGPT hosting subscription is needed for this build. Keep the original custom domain and Site unchanged while testing the preview.
+GitHub Pages is enabled and has successfully deployed from `main`. The publishing source is GitHub Actions; see **Settings → Pages** and [Actions → Wolves & Friends Pages](https://github.com/jaboc83/wolves-and-friends/actions/workflows/pages.yml). Use **Run workflow** on `main` for an on-demand refresh or redeployment. No application secret or ChatGPT hosting subscription is needed for the Pages build. The owner is handling custom-domain DNS verification; do not change DNS or the legacy Site without explicit approval.
 
 GitHub Actions publishes the site and same-origin JSON snapshots on pushes to `main`, every 30 minutes from 18:13 through 06:43 UTC, and at 12:13 and 15:13 UTC. That's early afternoon through around midnight Central, plus two morning refreshes. Runs are best-effort; public-repository schedules may be disabled after 60 days of inactivity. The dashboard shows when its data was last fetched. **Reload snapshot** only reloads published data; it does not contact sports providers.
 
 The site keeps Today’s Games, upcoming schedules, calendar links, confirmed results, team filters, news, and browser-local preferences. Standings, roster information, brackets, and highlights use scheduled snapshots where their sources are available. Live scores and in-site odds are not published in this build. Use the game-detail or box-score link to check an active game. The Pages build does not add analytics or third-party browser feeds. GitHub, as the hosting provider, still handles ordinary network and security logs.
 
-With Node 24, run `pnpm run build:pages`, then `pnpm run snapshot:pages`. Serve `dist/pages` with a static file server; assets and data work both under the GitHub project path and at the root of a custom domain. A failed core snapshot build leaves the existing Pages deploy in place. Spot-check Today’s Games, one game-detail link, one team’s headlines and standings, and the visible refresh timestamp before moving any DNS.
+With Node 24, run `pnpm run build:pages`, then `pnpm run snapshot:pages`. Serve `dist/pages` with a static file server; assets and data work both under the GitHub project path and at the root of a custom domain. A failed core snapshot build leaves the existing Pages deploy in place. After a deployment, spot-check Today’s Games, one game-detail link, one team’s headlines and standings, and the visible refresh timestamp. Once GitHub verifies the custom domain and HTTPS is available, verify the same checks at that address.
 
 ## Run locally
 
@@ -134,10 +135,10 @@ or visitor-data collection.
 
 Make changes in this repository so both the owner and the authorized GitHub connection can inspect them. Check the latest `main` branch before changing files to avoid overwriting the other person's work. Keep changes in commits or pull requests with a short description and relevant checks.
 
-The existing Sites deployment is manual: explicitly request it from ChatGPT. The requested source is checked, privacy rules are preserved, and the app is validated and built before publishing through the existing Sites project. Failed checks leave the live version untouched. GitHub pushes and pull request merges do not publish to Sites; merges to main do trigger the separate Pages workflow. Documentation-only changes do not require an app deployment. Read [DEPLOYMENT.md](DEPLOYMENT.md) for the workflow and recovery details. The GitHub and Sites repositories remain separate and must be synchronized explicitly.
+Open a pull request, review the Validate checks, and merge to `main` when ready. The Pages workflow then installs dependencies, checks types, runs tests, builds the static site, generates sports snapshots, and deploys the result. Failed build checks leave the previous published Pages version in place. Every push to `main`, including documentation-only changes, currently triggers Pages. No manual ChatGPT Sites deployment is needed. Read [DEPLOYMENT.md](DEPLOYMENT.md) for verification and recovery details; legacy Sites publication remains an explicit owner-only exception.
 
 Imported from Sites source commit `50e3e8436546613f408d60418e28eaf6817eccbb` on October 15, 2026. Generated archives, installed dependencies, credentials, and checkout-local runtime state are excluded.
 
 ## Privacy requirements
 
-Read `AGENTS.md` before making changes. The app must not collect personal data, analytics, browser identifiers, cookies, user agents, or IP addresses. Preferences are stored in browser localStorage. Team tabs send the selected public team ID as a filter to `/api/news?team=<team>`; All Teams uses the unfiltered `/api/news` endpoint. Read/saved state stays local. Other non-identifying sports filters may be sent to first-party endpoints when useful, but must not be persisted remotely or logged, and must never include PII or person/device identifiers. Browser feed requests are same-origin, omit credentials, and use no referrer. Third-party feeds and avatars are fetched server-side without forwarding visitor headers or preference/filter values. Assets are local or inline; no third-party embeds or background browser requests.
+Read `AGENTS.md` before making changes. The app must not collect personal data, analytics, browser identifiers, cookies, user agents, or IP addresses. Preferences are stored in browser localStorage. The Pages build loads same-origin static snapshots and filters locally. In the legacy Worker runtime, team tabs send the selected public team ID as a filter to `/api/news?team=<team>`; All Teams uses the unfiltered `/api/news` endpoint. Read/saved state stays local. Other non-identifying sports filters may be sent to first-party endpoints when useful, but must not be persisted remotely or logged, and must never include PII or person/device identifiers. Browser feed requests are same-origin, omit credentials, and use no referrer. Third-party feeds and avatars are fetched server-side without forwarding visitor headers or preference/filter values. Assets are local or inline; no third-party embeds or background browser requests.

@@ -14,10 +14,11 @@ The owner requires this site to remain free of personal-data and browser-identif
 - Shared public repository: https://github.com/jaboc83/wolves-and-friends
 - Before making changes, inspect the latest GitHub main branch for owner edits. Preserve those edits and avoid replacing the branch with an older Sites snapshot.
 - Keep source changes and relevant validation in GitHub commits or pull requests.
-- The existing custom-domain website is published with Sites. GitHub pushes do not deploy there; keep the two source copies synchronized explicitly when publishing to Sites.
+- GitHub Pages is the primary deployment target; changes merged into `main` deploy automatically. The owner is migrating `wolvesandfriends.moening.org` to GitHub Pages and awaiting GitHub DNS verification. Do not change DNS, domain settings, or legacy Sites publication without explicit owner approval.
 
 ## Deployment
 
-- The existing Sites deployment remains manual and requires the owner to explicitly request it. See DEPLOYMENT.md. The separate GitHub Pages preview deploys snapshots from main and on a schedule once enabled; do not move the custom domain without the owner’s approval.
-- Verify the pinned GitHub source, privacy constraints, type check, and production build before publishing. Preserve the current live version on failure.
-- .openai/github-deployment.json is a Sites-only deployed-source checkpoint; do not push it back to GitHub or mistake an unpublished candidate for the live checkpoint.
+- Use the normal GitHub pull request and `main` merge process; `.github/workflows/pages.yml` automatically builds, tests, generates public data snapshots, and publishes to GitHub Pages on pushes, schedules, and manual dispatch. See DEPLOYMENT.md.
+- Review PR validation before merge; preserve privacy constraints and the existing deployed version on failed builds. Confirm publication using the Actions run and deployed site, not merely the merged commit.
+- GitHub Pages has no runtime application backend. Fetch third-party data at build time, not from visitors' browsers; use same-origin static snapshots and device-only preferences.
+- Legacy Sites publication is a separate manual process only on explicit owner request. `.openai/github-deployment.json` is a Sites-only deployed-source checkpoint; never push it to GitHub or treat an unpublished candidate as live.
