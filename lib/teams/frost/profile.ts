@@ -35,5 +35,5 @@ export const frostProfile = {
   standingsPage: "https://www.thepwhl.com/en/stats/standings",
   rosterPage: "https://www.thepwhl.com/en/stats/roster/2/10?league=1",
   rosterNote:
-    "Official PWHL preseason roster; final regular-season roster may change.",
+    "Official active regular-season roster; players on leave may not appear in the live stats feed.",
 } as const satisfies TeamProfile;

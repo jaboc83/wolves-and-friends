@@ -12,7 +12,7 @@ import { frostProviders } from "./providers";
 
 const officialSchedule = "Official PWHL schedule · Frost";
 const frostRosterUpdateUrl =
-  "https://www.thepwhl.com/en/news/2026/november/30/minnesota-frost-announce-roster-update-nov-30-2026";
+  "https://www.thepwhl.com/en/news/2026/december/04/minnesota-frost-announce-2026-27-roster";
 const frostRosterFallbacks: Record<
   string,
   { excluded: Set<string>; confirmedPlayers: number }
@@ -228,7 +228,7 @@ export const frostServer: TeamServerHooks = {
                 fallback.excluded,
                 fallback.confirmedPlayers,
                 frostRosterUpdateUrl,
-                `${seasonLabel} roster · ${fallback.confirmedPlayers} players confirmed after the official Nov. 30 update · checked ${checked.slice(0, 10)}.`,
+                `${seasonLabel} roster · ${fallback.confirmedPlayers} players confirmed in the official Dec. 4 roster announcement · checked ${checked.slice(0, 10)}.`,
               );
           }
           if (!depth) throw Error("No current Frost roster parsed");

@@ -3,6 +3,7 @@ import test from "node:test";
 import type { TeamInfo } from "../lib/team-info/index.ts";
 import { reconcileVikingsRoster } from "../lib/teams/vikings/server.ts";
 import { reconcileWildRoster } from "../lib/teams/wild/server.ts";
+import { reconcileLoonsRoster } from "../lib/teams/loons/roster.ts";
 
 const teamInfo = (
   season: string,
@@ -69,6 +70,53 @@ test("Vikings roster removes players absent from the official 2026 roster", () =
   assert.equal(info.depth?.source, "ESPN + Minnesota Vikings official roster");
 });
 
+test("Loons roster follows the official 2027 first-team decisions", () => {
+  const info = teamInfo("2027 MLS", [
+    {
+      position: "Defender",
+      players: [
+        { name: "Michael Boxall", url: "https://www.espn.com/1" },
+        { name: "Nicolás Romero", url: "https://www.espn.com/2" },
+      ],
+    },
+    {
+      position: "Midfielder",
+      players: [
+        { name: "Wil Trapp", url: "https://www.espn.com/3" },
+        { name: "Alisa Randell", url: "https://www.espn.com/4" },
+      ],
+    },
+  ]);
+  reconcileLoonsRoster(info);
+  reconcileLoonsRoster(info);
+  const players = info.depth?.groups.flatMap((group) => group.players) || [];
+  assert.equal(
+    players.some((player) => player.name === "Michael Boxall"),
+    false,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Alisa Randell"),
+    false,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Wil Trapp"),
+    true,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Britton Fischer"),
+    true,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Aziel Jackson"),
+    true,
+  );
+  assert.equal(
+    players.filter((player) => player.name === "Cherrion Valerius").length,
+    1,
+  );
+  assert.equal(info.depth?.source, "ESPN + Minnesota United roster decisions");
+});
+
 test("roster reconciliations do not leak into later seasons", () => {
   const wild = teamInfo("2027-28", [
     {
@@ -87,4 +135,13 @@ test("roster reconciliations do not leak into later seasons", () => {
   ]);
   reconcileVikingsRoster(vikings);
   assert.equal(vikings.depth?.groups[0].players.length, 1);
+
+  const loons = teamInfo("2028 MLS", [
+    {
+      position: "Defender",
+      players: [{ name: "Michael Boxall", url: "https://www.espn.com/3" }],
+    },
+  ]);
+  reconcileLoonsRoster(loons);
+  assert.equal(loons.depth?.groups[0].players.length, 1);
 });

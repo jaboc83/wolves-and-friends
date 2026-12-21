@@ -4,8 +4,9 @@ import type { Game } from "../../feeds/feed-types";
 import {
   mergeOfficial,
   parseLoonsCalendar,
-} from "../../feeds/official-schedules";
-import { loonsCalendarUrls, loonsProviders } from "./providers";
+} from "../../feeds/official-schedules.ts";
+import { loonsCalendarUrls, loonsProviders } from "./providers.ts";
+import { reconcileLoonsRoster } from "./roster.ts";
 
 const officialCalendar = "Official MNUFC calendar";
 
@@ -25,10 +26,7 @@ export const loonsServer: TeamServerHooks = {
         } catch {}
         const calendars = await Promise.allSettled(
           loonsCalendarUrls(checked, scheduleHtml).map(async (url) =>
-            parseLoonsCalendar(
-              await (await get(url)).text(),
-              checked,
-            ),
+            parseLoonsCalendar(await (await get(url)).text(), checked),
           ),
         );
         const parsed = calendars.flatMap((calendar) =>
@@ -47,4 +45,5 @@ export const loonsServer: TeamServerHooks = {
       games: (g) => g.team === "loons" && g.sourceName === officialCalendar,
     },
   },
+  loadTeamInfo: async ({ info }) => reconcileLoonsRoster(info),
 };
