@@ -102,13 +102,13 @@ test("Frost keeps the verified opening roster during a season-feed rollover", as
     preseason,
     new Set(releasedPlayers.map((entry) => entry.row.name)),
     25,
-    "https://www.thepwhl.com/en/news/2026/november/30/roster-update",
-    "25 players confirmed after the official Nov. 30 update.",
+    "https://www.thepwhl.com/en/news/2026/december/04/official-roster",
+    "25 players confirmed in the official Dec. 4 roster announcement.",
   );
 
   assert.equal(verified?.groups[0].players.length, 25);
   assert.equal(verified?.source, "PWHL official roster updates");
-  assert.equal(verified?.url.includes("november/30"), true);
+  assert.equal(verified?.url.includes("december/04"), true);
   assert.equal(
     verified?.groups[0].players.some((entry) => entry.name === "Nara Elia"),
     false,
