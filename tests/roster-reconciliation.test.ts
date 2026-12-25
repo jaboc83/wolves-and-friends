@@ -4,6 +4,7 @@ import type { TeamInfo } from "../lib/team-info/index.ts";
 import { reconcileVikingsRoster } from "../lib/teams/vikings/server.ts";
 import { reconcileWildRoster } from "../lib/teams/wild/server.ts";
 import { reconcileLoonsRoster } from "../lib/teams/loons/roster.ts";
+import { reconcileTwinsRoster } from "../lib/teams/twins/roster.ts";
 
 const teamInfo = (
   season: string,
@@ -117,6 +118,50 @@ test("Loons roster follows the official 2027 first-team decisions", () => {
   assert.equal(info.depth?.source, "ESPN + Minnesota United roster decisions");
 });
 
+test("Twins roster follows the official 2027 40-man roster", () => {
+  const info = teamInfo("2027", [
+    {
+      position: "Starting Pitcher",
+      players: [{ name: "Mick Abel", url: "https://www.espn.com/1" }],
+    },
+    {
+      position: "Relief Pitcher",
+      players: [{ name: "Garrett Acton", url: "https://www.espn.com/2" }],
+    },
+  ]);
+  reconcileTwinsRoster(info);
+  reconcileTwinsRoster(info);
+  const players = info.depth?.groups.flatMap((group) => group.players) || [];
+  assert.equal(
+    players.some((player) => player.name === "Garrett Acton"),
+    false,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Taj Bradley"),
+    true,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Dean Kremer"),
+    true,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Joe Ryan"),
+    true,
+  );
+  assert.equal(
+    players.some((player) => player.name === "Kody Clemens"),
+    true,
+  );
+  assert.equal(
+    players.filter((player) => player.name === "Joe Ryan").length,
+    1,
+  );
+  assert.equal(
+    info.depth?.source,
+    "ESPN + Minnesota Twins official 40-man roster",
+  );
+});
+
 test("roster reconciliations do not leak into later seasons", () => {
   const wild = teamInfo("2027-28", [
     {
@@ -144,4 +189,13 @@ test("roster reconciliations do not leak into later seasons", () => {
   ]);
   reconcileLoonsRoster(loons);
   assert.equal(loons.depth?.groups[0].players.length, 1);
+
+  const twins = teamInfo("2028", [
+    {
+      position: "Relief Pitcher",
+      players: [{ name: "Garrett Acton", url: "https://www.espn.com/4" }],
+    },
+  ]);
+  reconcileTwinsRoster(twins);
+  assert.equal(twins.depth?.groups[0].players.length, 1);
 });
