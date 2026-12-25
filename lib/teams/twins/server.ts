@@ -1,8 +1,10 @@
 // Minnesota Twins: server-only feed behavior.
 import type { TeamServerHooks } from "../server-types";
+import { reconcileTwinsRoster } from "./roster.ts";
 
 export const twinsServer: TeamServerHooks = {
   team: "twins",
+  loadTeamInfo: async ({ info }) => reconcileTwinsRoster(info),
   espnScheduleQuery: (year) => "?season=" + year + "&seasontype=2",
   // Show next season's published schedule during the offseason.
   extendEspnSchedule: async ({ games, baseline, schedule }) => {
