@@ -13,15 +13,23 @@ export const discServer: TeamServerHooks = {
       section: "schedules",
       run: async ({ get }) => {
         const currentYear = new Date().getFullYear();
-        const pages = await Promise.all(
+        const pages = await Promise.allSettled(
           [currentYear, currentYear + 1].map(async (year) =>
-            (await get(dgptScheduleUrl(discProviders.urls.officialSchedule, year))).text(),
+            (
+              await get(
+                dgptScheduleUrl(discProviders.urls.officialSchedule, year),
+              )
+            ).text(),
           ),
         );
         const games = [
           ...new Map(
             pages
-              .flatMap((html) => parseDgptSchedule(html))
+              .flatMap((page) =>
+                page.status === "fulfilled"
+                  ? parseDgptSchedule(page.value)
+                  : [],
+              )
               .map((game) => [game.id, game]),
           ).values(),
         ];
