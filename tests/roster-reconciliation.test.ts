@@ -55,6 +55,10 @@ test("Vikings roster removes players absent from the official 2026 roster", () =
       ],
     },
     {
+      position: "Quarterback",
+      players: [{ name: "Carson Wentz", url: "https://www.espn.com/4" }],
+    },
+    {
       position: "Cornerback",
       players: [
         { name: "Dwight McGlothern Jr.", url: "https://www.espn.com/3" },
