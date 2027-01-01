@@ -3,7 +3,11 @@ import type { TeamInfo } from "../../team-info/index";
 import type { TeamServerHooks } from "../server-types";
 
 const officialRoster = "https://www.vikings.com/team/players-roster/";
-const stale2026Players = new Set(["Matt Lauter", "Dwight McGlothern Jr."]);
+const stale2026Players = new Set([
+  "Matt Lauter",
+  "Dwight McGlothern Jr.",
+  "Carson Wentz",
+]);
 
 export function reconcileVikingsRoster(info: TeamInfo) {
   if (info.season?.name !== "2026" || !info.depth) return;
